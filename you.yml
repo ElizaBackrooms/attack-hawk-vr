@@ -1,0 +1,9 @@
+you:
+  per: player
+  walk: {}
+  pilot: {}
+  record: {}
+  verdict: 0
+  at: [1,0,2.8,0]
+  rotation: [0,0,0]
+  passable: true

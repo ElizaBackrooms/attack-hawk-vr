@@ -1,0 +1,6 @@
+coast:
+  at: [1,0,0,0]
+  coast: true
+  airfield: {}
+  valley: {}
+  passable: true

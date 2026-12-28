@@ -1,0 +1,4 @@
+# Fixed sunset light in look, no shadow maps.
+sun:
+  at: [1,-227,134,-965]
+  passable: true

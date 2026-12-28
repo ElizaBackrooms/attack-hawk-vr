@@ -1,0 +1,21 @@
+name: "Attack Hawk VR"
+description: "Pilot a gunship over Kestrel Valley in a seated, first-person retro flight campaign. Defend the harbour, intercept a convoy and raid Camp Viper. Or fly the seven gates at your own pace. Solo on touch, desktop or Quest Browser."
+achievements:
+  won: {trophy: trophies/won.json, name: "Feet Dry", description: "Complete the first mission and land at home."}
+  lost: {trophy: trophies/lost.json, name: "Black Box", description: "Lose a sortie for the first time."}
+  river: {trophy: trophies/river.json, name: "River Guard", description: "Stop the convoy and complete River Ambush."}
+  viper: {trophy: trophies/viper.json, name: "Fangs Out", description: "Survive the gauntlet and land after Dawn Hammer."}
+  gates: {trophy: trophies/gates.json, name: "Through the Eye", description: "Fly through all seven gates in one Free Flight."}
+  ace: {trophy: trophies/ace.json, name: "Kestrel Ace", description: "Earn an S rank in a campaign mission."}
+engine:
+  core: 2
+cover: "https://spawnfile.io/dev/character-assets/1798362089926-box-art-132d042e-5ef1-44b6-8bd7-55c5afbaf239-poster-bauhaus-geometric-poster-1798362051650-1798362089926-x1536.webp"
+places:
+  FOB Kestrel: {at: [1, 0, 3, 0], size: 35, is: start}
+  East apron: {at: [1, 490, 3, -460], size: 34, is: rest}
+  Dam apron: {at: [1, 1060, 3, -1060], size: 34, is: rest}
+  Port: {at: [1, -240, 8, -520], size: 175, is: sight}
+  Town: {at: [1, 170, 12, -650], size: 255, is: sight}
+  Red bridge: {at: [1, 650, 4, -930], size: 88, is: way}
+  Fuel depot: {at: [1, 275, 5, -1280], size: 94, is: goal}
+  Camp Viper: {at: [1, 1280, 10, -1500], size: 215, is: goal}

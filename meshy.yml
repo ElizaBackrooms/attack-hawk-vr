@@ -1,0 +1,19 @@
+# Muse’s original reference assemblies. Inspect off-stage; no unarmed doubles among combatants.
+church:
+  at: [20117, 102, 0, -742]
+  rotation: [0, 0, 0]
+  size: [22, 34, 26]
+  meshchurch: true
+  passable: true
+showtank:
+  at: [20117, 1240, 0, -1460]
+  rotation: [0, 0.6, 0]
+  size: [9, 3.4, 12]
+  meshtank: true
+  passable: true
+showheli:
+  at: [20117, 1320, 14, -1540]
+  rotation: [0, -0.6, 0]
+  size: [16, 6, 20]
+  meshheli: true
+  passable: true
