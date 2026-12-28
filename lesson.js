@@ -7,7 +7,7 @@ export function startLesson(first){preflight=first;stage=done=practice=wait=prog
 export function lesson(f,i,t,row,leave,back,click){
  const mode=f.vr?0:pointer.touch?1:2,now=time.now
  if(mode!==device){since=now;device=mode;heldAt=null}
- if(wait&&now>=wait){stage++;since=now;wait=0;heldAt=null;progress=0;click();if(stage===5&&done===5)t.pilot.briefed=true}
+ if(wait&&now>=wait){stage++;since=now;wait=0;heldAt=null;progress=0;click();if(stage===5)t.pilot.briefed=true}
  if(stage===5){row(preflight?'CONTINUE':'BACK TO GUIDE',leave);row('PRACTISE AGAIN',()=>startLesson(preflight));if(preflight)row('BACK TO TITLE',back);return 'end'+practice+mode}
  let age=now-since
  const mark=()=>{if(wait||age<.23)return;practice|=1<<stage;done++;wait=now+.55;click()}

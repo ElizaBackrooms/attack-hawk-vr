@@ -82,6 +82,7 @@ export function chatter(f,dt){
  const [text,length,path]=calls[pending]
  next=t+(pending<4?10:13);pending=-1
  f.airUntil=t+length;caption=f.subtitle=text;end=t+Math.max(length+.45,text.length*.062)
- const gain=Math.min(.41,(f.settings.voice??75)*.0041)
+ if(f.settings.hideRadio){pending=-1;return}
+ const gain=Math.min(.41,(f.settings.voice??75)*.0041)*Math.min(1,Math.max(0,(f.settings.master??85)*.01))
  if(gain>0)clip=sound(path,undefined,{group:'voice',gain})
 }

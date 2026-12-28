@@ -104,14 +104,14 @@ function render(f,rows,foil,hover){let s=f.scene,p=f.settings,m=f.mission,cfg=mi
   }
  }
  if(s==='help'){['TOUCH','QUEST','PC','NOTES'].forEach((a,j)=>{let x=18+j*76;block(x,72,72,18,j===help?mint:'#17372f');text(a,x+36,85,11,j===help?ink:grey,'center')});notes(guide[help][1],106,16)}
- if(s==='credits')notes(['ATTACK HAWK VR','Direction     ElizaBackrooms','Flight deck   Savi + Spawn','Setting       Kestrel Valley','Sound         Original synth score','','For the pilots who bring it home.'])
+ if(s==='credits')notes(['ATTACK HAWK VR','Direction     @ElizaBackrooms','Flight deck   Savi + Spawn','Setting       Kestrel Valley','Sound         Original synth score','','For the pilots who bring it home.'])
  if(s==='debrief'){report(g,f,foil);if(rows.length<4)dispatchCard(g,f)}
  if(s==='pins'){g.save();g.scale(1,.86);eventWall(g,f);g.restore()}
  if(s==='log'){g.save();g.scale(1,.86);ledger(g,f);g.restore()}
  rows.forEach(({label,y,disabled,slider,h},j)=>{
   const active=j===cursor&&!disabled,aimed=hover===j,bg=active?mint:disabled?'#182a2a':'#102923fa',fg=disabled?'#a2b9b4':active?ink:paper,mid=y+h*.5
   block(12,y,312,h,bg);block(12,y,4,h,active?gold:'#456962')
-  if(title){let tint=['#ff8752','#4ddefe','#9ff9aa','#ffc04b','#f390db'][j];block(12,y,4,h,tint);if(!active){block(16,y,36,h,['#442637','#133856','#153a34','#402f30','#342642'][j]);for(let k=0;k<3;k++){g.fillStyle=tint+'22';g.beginPath();let x=258+k*17;g.moveTo(x,y+h);g.lineTo(x+21,y);g.lineTo(x+32,y);g.lineTo(x+11,y+h);g.fill()}}patchRow(g,j,y,active,p)}
+  if(title){let tint=j===0?gold:mint;block(12,y,4,h,tint);if(!active){block(16,y,36,h,j===0?'#402f30':'#153a34');for(let k=0;k<3;k++){g.fillStyle=tint+'22';g.beginPath();let x=258+k*17;g.moveTo(x,y+h);g.lineTo(x+21,y);g.lineTo(x+32,y);g.lineTo(x+11,y+h);g.fill()}}patchRow(g,j,y,active,p)}
   if(aimed){let c=disabled?red:gold;block(12,y,312,2,c);block(12,y+h-2,312,2,c);block(320,y,4,h,c)}
   if(s==='load'&&j<3){
    const fitted=p.preset===j
@@ -158,7 +158,7 @@ export function menu(f,i,t,cam,launch,quit){let s=f.scene,p=t.pilot,m=f.mission
  function enter(dest){destination=dest;firstRun=false;go(dest)}
  if(s==='title'){
   let fresh=!p.briefed&&!p.trained&&!p.rings&&!p.grades[0],tour=[0,1,2].filter(j=>p.grades[j]>=2).length
-  row(fresh?'QUICK START  /  CAMPAIGN':'CAMPAIGN',()=>{origin='select';enter('select')},false,null,fresh?'First Flight  •  hover, harbour, home':tour===3?'Tour clear  •  replay for S ranks':'Next  /  0'+recommended(p)+' '+missions[recommended(p)].name+'  •  '+tour+'/3 clear')
+  row(fresh?'QUICK START  /  FIRST FLIGHT':'CAMPAIGN',()=>{if(fresh){origin='title';f.mission=1;p.preset=0;enter('brief')}else{origin='select';enter('select')}},false,null,fresh?'First Flight  •  hover, harbour, home':tour===3?'Tour clear  •  replay for S ranks':'Next  /  0'+recommended(p)+' '+missions[recommended(p)].name+'  •  '+tour+'/3 clear')
   row('FREE FLIGHT',()=>{origin='title';f.mission=4;enter('brief')},false,null,'Gates '+p.rings+'/7 · '+toyLine(p))
   row('PILOT SETTINGS',sub('settings'),false,null,['Cadet','Normal','Ace'][p.difficulty]+'  •  '+['PS1','PS1 Soft','Dreamcast','PS2'][p.graphics%4]+'  •  radio text '+(p.hideRadio?'off':'on'))
   row('HOW TO PLAY',sub('help'),false,null,'Dry run  •  Gates, rescues & chains');row('CREDITS',sub('credits'),false,null,'Kestrel Valley  •  Savi + Spawn')

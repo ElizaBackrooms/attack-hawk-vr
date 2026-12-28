@@ -77,7 +77,7 @@ export function orders(dt,f,t,i){let {a,units,mission:m}=f,d=Math.hypot(a.x,a.z)
    finish(f,t,false,gentle?'AUTOROTATION — HAWK SAVED':'HAWK DOWN')}return}
  if(f.out>=10)return finish(f,t,false,'OUT OF BOUNDS')
  if(m<4&&f.civilian>=3)return finish(f,t,false,'CIVILIAN CASUALTIES')
- f.warning=f.incoming.length?'FLARE + TURN HARD':f.pull?'PULL UP NOW':f.out?'TURN BACK  '+Math.ceil(10-f.out):f.samLock>.15?'BREAK LOCK - GO LOW':f.hot?'CEASE FIRE - GUN HOT':f.hp<100?'LAND NOW - POWER LOSS':''
+ f.warning=f.incoming.length?'FLARE + TURN HARD':f.vrs?'VORTEX RING - PUSH FORWARD':f.pull?'PULL UP NOW':f.out?'TURN BACK  '+Math.ceil(10-f.out):f.samLock>.15?'BREAK LOCK - GO LOW':f.hot?'CEASE FIRE - GUN HOT':f.hp<100?'LAND NOW - POWER LOSS':''
  assess(f)
  let status=service(f,dt,atPad),tip='',task='',obj=live[0]
  funEvents(dt,f)
@@ -85,6 +85,7 @@ export function orders(dt,f,t,i){let {a,units,mission:m}=f,d=Math.hypot(a.x,a.z)
  f.skipHold=(i.ord||i.fire)&&f.elapsed>8?(f.skipHold||0)+dt:0;if(f.tutorial>=30||d>180||f.kills||f.skipHold>2.5){f.training=false;t.pilot.trained=true;if(f.tutorial>=30)clearLeg(f,'HOVER PASSED')}
  else {task='HOVER   '+Math.floor(f.tutorial)+' / 30 S';tip=f.alt<16?'LIFT TO 20 M':f.alt>28?'DESCEND TO 20 M':f.speed>=5?'BRAKE TO HOLD':Math.abs(f.vy)>=3?'CENTRE LIFT TO HOLD':'HOLD FIRE 3S TO SKIP'}}
  if(!f.training){let boats=live.filter(u=>u.kind==='boat').length;task=boats?'SINK '+boats+(boats===1?' BOAT':' BOATS'):'TOWN • '+live.length+(live.length===1?' TRUCK':' TRUCKS');tip=boats?f.weapon==='RKT'?'HARBOUR • AIM AHEAD':f.vr?'PORT • R GRIP + L TRIGGER':pointer.touch?'PORT • HOLD MSL':'PORT • HOLD R TO LOCK':f.alt<90?'CLIMB ABOVE ROOFS':'NO CIVILIAN HITS'}}
+ if(m===1&&!f.ambush16&&!f.training&&!live.some(u=>u.kind==='boat')&&live.length){f.ambush16=true;for(let [x,z] of [[-210,-560],[-150,-620]])battle.add(f,'truck',x,z,{});f.message='HARBOUR TECHNICALS • OPTIONAL';f.note=f.elapsed+2.5}
  if(m===2){let convoy=live.filter(u=>u.convoy)
  if(!f.convoyGo&&f.active){f.convoyGo=true;audio.radio?.('convoy',f)}
  if(convoy.some(u=>u.x<=285))return finish(f,t,false,'CONVOY ESCAPED')
@@ -95,6 +96,7 @@ export function orders(dt,f,t,i){let {a,units,mission:m}=f,d=Math.hypot(a.x,a.z)
  if(!convoy.length&&!f.wave){if(!f.reliefAt)f.reliefAt=f.elapsed+20
   if(f.elapsed>=f.reliefAt||!live.length){f.wave=true;for(let x of [-396,-336,-276])battle.add(f,'boat',x,-515,{main:true});audio.radio?.('reinforce',f)
    if(!obj){obj=units[units.length-3];task='SINK RELIEF • 3 LEFT';tip='HARBOUR • INTERCEPT'}}}}
+ if(m===2&&!f.ambush16&&f.wave&&!live.some(u=>u.kind==='boat')&&live.length){f.ambush16=true;battle.add(f,'aa',-180,-640,{});f.message='HARBOUR AA • OPTIONAL';f.note=f.elapsed+2.5}
  if(m===3){if(!live.length&&!f.duel){f.duel=true;let x=a.x>1190?950:1290;battle.add(f,'heli',x,-1290,{main:true});audio.radio?.('duel',f);obj=units[units.length-1]
   // Gauntlet spawns with the duel and counts as mains: it can no longer
   // be skipped by simply flying home after the duel.

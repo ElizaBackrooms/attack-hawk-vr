@@ -24,7 +24,7 @@ function stream(path){
 }
 function move(t,visible){let space=visible?1:2;if(t.at.space!==space)t.at.space=space}
 function cullPack(f,t,head){
- if(t>=cullAt&&t-cullAt<.08)return
+ if(t>=cullAt&&t-cullAt<.16)return
  cullAt=t
  const base=load.vr?.82:1,y=f.yaw||0,dx=head?head[0]:-Math.sin(y),dz=head?head[2]:-Math.cos(y)
  // Padded cone outside both eye frusta. Head pose is world space;

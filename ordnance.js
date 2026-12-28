@@ -43,7 +43,7 @@ function damage(f,u,p,round){if(u.dead)return;u.d??=dist(f.a,u)
  // Cannon vs armour: tank/HQ shrug it off, rockets/missiles matter.
  if(round&&round.k===0&&!round.enemy)p=Math.max(1,Math.round(p*({5:.3,10:.4,11:.5,3:.6,4:.6,9:.7,0:.8}[u.k]??.95)))
  f.plateHit=round?.k===0&&!round.enemy&&[3,4,5,10,11].includes(u.k)
- u.hp=Math.max(0,u.hp-p);f.hit=f.elapsed+.19;f.struckUnit=u;u.flash=f.hit;contact(f,u,round);if(!(f.elapsed<f.tickAt)){audio.cue('click',f);f.tickAt=f.elapsed+.067}u.seen=f.elapsed+6;u.evade=f.elapsed+2;if(u.range&&u.state!=='alert'){u.state='alert';u.next=Math.min(u.next||f.elapsed,f.elapsed+.35)}for(let v of f.units)if(v!==u&&v.range&&!v.dead&&v.state==='idle'&&dist(u,v)<200){v.state='suspicious';v.next=Math.min(v.next||f.elapsed+9,f.elapsed+.8);v.seen=f.elapsed+5}if(u.hp<u.maxHp*.6&&[5,6,9].includes(u.k)&&!(u.coverUntil>f.elapsed))seekCover(f,u)
+ u.hp=Math.max(0,u.hp-p);f.hit=f.elapsed+.19;f.struckUnit=u;u.flash=f.hit;contact(f,u,round);if(!(f.elapsed<f.tickAt)){audio.cue('click',f);f.tickAt=f.elapsed+.067}u.seen=f.elapsed+6;u.evade=f.elapsed+2;if(u.range&&u.state!=='alert'){u.state='alert';u.next=Math.min(u.next||f.elapsed,f.elapsed+.35)}for(let v of f.units)if(v!==u&&v.range&&!v.dead&&v.state==='idle'&&dist(u,v)<([3,4,1].includes(v.k)?300:200)){v.state='suspicious';v.next=Math.min(v.next||f.elapsed+9,f.elapsed+.8);v.seen=f.elapsed+5}if(u.hp<u.maxHp*.6&&[5,6,9].includes(u.k)&&!(u.coverUntil>f.elapsed))seekCover(f,u)
  if(u.hp){audio.cue?.('impact',f,u.d);return}
  finish(u);u.dead=true;f.killAt=f.hit=u.flash=f.elapsed+.45;destroy(u.body);if(u.turret)destroy(u.turret);u.turret=null
  u.body=[8,13].includes(u.k)?null:model(7,u.x,u.k===9?-4.4:ground(u.x,u.z),u.z,u.yaw)
@@ -183,7 +183,7 @@ function think(dt,f,u){let a=f.a,t=f.elapsed,sam=u.k===4,diff=f.settings.difficu
  let x=a.x-u.x,y=a.y-u.y,z=a.z-u.z,da=Math.atan2(-x,-z)-u.angle;da=Math.atan2(Math.sin(da),Math.cos(da));let limit=dt*(u.k===5?.98:u.k===8?3.4:2.15);u.angle+=Math.max(-limit,Math.min(limit,da));if(u.turret)u.turret.rotation.y=u.angle;if((u.k===3||u.k===4)&&u.body.hostile?.fitted)u.body.rotation.y=u.angle;if(u.k===8){u.yaw=u.angle;u.body.rotation.y=u.angle}
  if(t<u.next||Math.abs(da)>.21)return
  u.state=u.evade>t?'evasive':'alert'
- if(sam){u.charge+=dt/[3,2.3,1.65][diff];f.samLock=Math.max(f.samLock,Math.min(1,u.charge));if(u.charge<1)return;u.charge=0;audio.hostile(f,u)}
+ if(sam){for(let v of f.units)if(v.k===3&&!v.dead&&dist(u,v)<420&&v.state==='idle'){v.state='suspicious';v.next=Math.min(v.next||t+9,t+.5);v.seen=t+5}u.charge+=dt/[3,2.3,1.65][diff];f.samLock=Math.max(f.samLock,Math.min(1,u.charge));if(u.charge<1)return;u.charge=0;audio.hostile(f,u)}
  let tank=u.k===5,spd=hyp(f.vx||0,f.vz||0,(f.vy||0)*.6),spread=(1+Math.min(1.1,spd/28))*[.029,.019,.012][diff]*u.d*(tank?.8:1),err=()=>spread*(rand()*2-1),lead=u.d/(tank?91:245)*(.82+.24*rand())
  if(tank){f.tankUntil=t+.65;audio.hostile(f,u)}
  else if(!sam&&t>=(u.sndAt||0)){u.sndAt=t+.34;audio.hostile(f,u)}
@@ -222,11 +222,11 @@ export function combat(dt,f,i){if(!f.units||dt<=0)return
  if(rank<best&&u.off<(hold?(f.preset===2?.46:.42):.21)){
  if(t<(u.visAt||0)?u.vis:(u.visAt=t+.12,u.vis=visible(u,a))){focus=u;best=rank}else if(hold&&u.main)f.blocked=t+.25}}
  if(f.target!==focus){f.lock=0;f.tone=false}f.target=focus
- f.lock=hold&&focus&&focus.d>=80&&focus.d<=650?Math.min(1,f.lock+dt/1.0):0
+ f.lock=hold&&focus&&focus.d>=80&&focus.d<=650?Math.min(1,f.lock+dt/(0.75+focus.d/900)):0
  f.ccip=null;if(f.weapon==='RKT')for(let s=10;s<800;s+=8){let px=a.x+dx*s,py=a.y+dy*s,pz=a.z+dz*s;if(py<=ground(px,pz)){f.ccip={x:px,y:ground(px,pz),z:pz};break}}
  if(f.lock>=1&&!f.tone){f.tone=true;f.readyAt=t+.13}else if(f.lock<1)f.tone=false
  if(f.hp>0){let gun=i.fire&&!i.ord&&f.gun>0&&!f.hot
- if(gun&&t>=(f.cannonAt||0)-.00001){f.cannonAt=Math.max(t-.03,f.cannonAt||0)+.1;f.gun--;launch(0)}
+ if(gun&&t>=(f.cannonAt||0)-.00001){f.cannonAt=Math.max(t-.03,f.cannonAt||0)+.1;f.gun--;launch(0);for(let u of f.units)if(!u.dead&&u.range&&u.state==='idle'&&u.d<260){u.state='suspicious';u.next=Math.min(u.next||t+9,t+.9);u.seen=t+4}}
  f.heat=Math.min(1,Math.max(0,f.heat+dt*(gun?.25:-.36)));if(f.heat>=.99999)f.hot=true;else if(f.heat<.18)f.hot=false
  if(i.ord&&t>=(f.ordAt||0)-.00001){if(f.weapon==='RKT'&&f.rockets){launch(1);f.rockets--;f.ordAt=Math.max(t-.03,f.ordAt||0)+.25}
  else if(f.weapon==='MSL'&&f.missiles&&f.lock>=1&&t>=f.readyAt){launch(2);f.missiles--;f.lock=0;f.tone=false;f.ordAt=t+.85}

@@ -8,7 +8,7 @@ export const drills=[
  ['Chain reaction','COMBAT','Drop two enemies within 6 seconds.','Each kill resets the six-second clock.','Civilian hits end the streak.','Second kill after 5 s?','CHAIN ×2   /   +50 STYLE','CHAIN EXPIRED',0,'Next: +75, then +100. Style only.'],
  ['Patch run','FIELD PATCHES','Chain two kills for Hot Pair.','Get three in a row for Triple.','Debrief saves patches even on loss.','Do patches raise mission rank?','YES, ONE GRADE','NO, COLLECT ONLY',1,'Check Flight Log → Event Patches.'],
  ['Wild cards','FIELD PATCHES','Rescue earns Lifeline. Supply: Runner.','Face a gust for Storm Rider.','Counterstrike: beat the ambush.','What earns Ace Breaker?','DOWN VIPER ACE','FLY A STUNT RING',0,'Stunt rings pay style, not Ace Breaker.']]
-export function card(g,j,choice){let [title,zone,a,b,c,q,,,right,why]=drills[j],mint='#85ffe3',gold='#ffd362',white='#fff3cf',dark='#0c1f37',ok=choice===right
+export function card(g,j,choice){let [title,zone,a,b,c,q,,,right,why]=drills[j],mint='#92f7c6',gold='#ffc465',white='#f5f0d3',dark='#0c1f37',ok=choice===right
  function box(x,y,w,h,col){g.fillStyle=col;g.fillRect(x,y,w,h)}
  function txt(s,x,y,n,col){g.fillStyle=col;g.textAlign='left';g.font='bold '+n+'px monospace';g.fillText(s,x,y,296)}
  box(6,10,324,440,dark);txt(zone+'   /   '+(j+1)+' OF '+drills.length,20,32,14,mint);txt(title,19,62,25,white)
@@ -21,13 +21,13 @@ export function card(g,j,choice){let [title,zone,a,b,c,q,,,right,why]=drills[j],
  ;[a,b,c].forEach((s,i)=>txt(s,19,181+i*22,15,white));box(16,239,304,44,'#193650');txt(choice<0?q:ok?'CORRECT':'TRY AGAIN   /   '+q,21,choice<0?266:256,choice<0?16:13,ok?mint:gold);if(choice>=0)txt(ok?why:drills[j][2],21,275,13,white)
 }
 export function board(g,p){
- const mint='#93ffcf',gold='#ffd263',ink='#091b24',pins=p.fieldPins||0
+ const mint='#92f7c6',gold='#ffc465',ink='#091b24',pins=p.fieldPins||0
  function box(x,y,w,h,c){g.fillStyle=c;g.fillRect(x,y,w,h)}
  function line(s,x,y,n,col,w=295){g.textAlign='left';g.fillStyle=col;g.font='bold '+n+'px monospace';g.fillText(s,x,y,w)}
  box(6,10,324,440,ink);line('FIELD SCHOOL',17,37,22,mint);line('PATCHES '+(pins.toString(2).split('1').length-1)+'/7',211,36,15,gold)
- line('Chain best ×'+(p.chainRecord||0)+'   /   Style only',18,59,15,'#fff4df')
+ line('Chain best ×'+(p.chainRecord||0)+'   /   Style only',18,59,15,'#f5f0d3')
  ;['Hot Pair','Triple','Storm Rider','Counterstrike','Ace Breaker','Lifeline','Runner'].forEach((name,i)=>{
- let y=68+i*23,got=pins&(1<<i),c=got?gold:'#a5bec8';box(16,y,304,21,got?'#363027':'#13323c');line(got?'★':'◇',21,y+16,15,c);line(name,41,y+16,14,c);line(['Chain 2 kills','Chain 3 kills','Ride out a gust','Beat the ambush','Down Viper Ace','Rescue a pilot','Collect supplies'][i],166,y+16,14,'#fff4df',149)})
+ let y=68+i*23,got=pins&(1<<i),c=got?gold:'#a5bec8';box(16,y,304,21,got?'#363027':'#13323c');line(got?'★':'◇',21,y+16,15,c);line(name,41,y+16,14,c);line(['Chain 2 kills','Chain 3 kills','Ride out a gust','Beat the ambush','Down Viper Ace','Rescue a pilot','Collect supplies'][i],166,y+16,14,'#f5f0d3',149)})
 }
 export function swatch(g,mode,y,c){
  g.save();g.fillStyle=c;g.textAlign='left';g.font='bold 14px monospace';g.fillText('GRAPHICS',21,y+20);g.fillText(['PS1','PS1 SOFT','DREAMCAST','PS2'][mode],100,y+20);g.font='bold 13px monospace';g.fillText(['Pixel wobble','Mild wobble','Filtered','Full color'][mode],190,y+20,100);g.fillText('›',303,y+20);g.restore()

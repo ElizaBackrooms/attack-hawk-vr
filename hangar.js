@@ -65,7 +65,7 @@ for(const [i,name] of Object.keys(mounts).entries()){
 for(const f of townFiles)if(f!==mounts.town.file&&registered.includes(f))loadQ.push('file:'+f)
 // Per device; the unmodified low-poly art remains active while streaming.
 // Require both halves of an articulated replacement before either can switch.
-let nextFit=0,loadN=0,dressDirty=true
+let nextFit=0,loadN=0,dressDirty=true,unitScanAt=0
 // One bit per available facade. Commit a batch, not 11 full valley rebuilds.
 let streetMask=0,streetAt=-1
 function request(){
@@ -152,6 +152,6 @@ export function dress(holdRequests=false){
   }
   for(const t of having('timber'))if(t.timber.fitted!==sites.tree)t.timber.fitted=sites.tree
  }
- for(const t of having('hostile'))dressUnit(t) // new spawns miss changed()
+ if(time.now>=unitScanAt){unitScanAt=time.now+.25;for(const t of having('hostile'))dressUnit(t)} // 4Hz: new spawns fit within a beat
  for(const [t,r] of rotors){if(!t.hostile?.fitted){if(r.hub)destroy(r);rotors.delete(t)}else r.rotation.y=(time.now*23)%(Math.PI*2)}
 }
