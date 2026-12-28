@@ -92,7 +92,7 @@ fn horizonInk(along:f32)->vec3f{
 fn hazeInk(rgb:vec3f,way:vec3f,d:f32)->vec3f{
  // Atmospheric depth: blue wash in the folds first, sunlit air beyond,
  // plus a height layer so valleys pool mist and ridges stay readable.
- let range=smoothstep(mix(520.,205.,retroAmt())+130.*ps2Amt(),mix(2100.,1160.,retroAmt())+500.*ps2Amt(),d);
+ let range=smoothstep(mix(520.,205.,retroAmt())+260.*ps2Amt(),mix(2100.,1160.,retroAmt())+900.*ps2Amt(),d);
  let far=mix(range,floor(range*32.+.5)/32.,retroAmt()*.48);
  let middle=hourColor(vec3f(.235,.067,.192),vec3f(.03,.255,.44),vec3f(.023,.056,.155));
  let sunward=dot(way,sunDirection())/max(d,.01);

@@ -1,3 +1,4 @@
+import {sleeve,poseArms} from './sleeve.js'
 import {ink} from './glassInk.js'
 export const schema='bool',local=true,vertexCount=6
 const C=new OffscreenCanvas(960,224),g=ink(C)
@@ -37,8 +38,8 @@ if(!isMenu){
  let target=f.target&&!f.target.dead?f.target:null
  if(target||sensor[3]){sensor[0]=target?.x||0;sensor[1]=target?.y||0;sensor[2]=target?.z||0;sensor[3]=target?1:0;gpu.writeBuffer(sensor)}
 }
-if(f.cabin){if(!parts||parts.owner!==f.cabin){let make=(k,x,y,z)=>spawn({grips:k,at:[f.cabin,x,y,z],rotation:[0,0,0],passable:true});parts={owner:f.cabin,L:make(1,-.421,-.34,-.535),R:make(2,.365,-.328,-.47),A:make(3,-.14,-.646,-.62),B:make(3,.14,-.646,-.62),panel:spawn({panel:true,at:[f.cabin,0,-.443,-.907],size:[1.146,.2674,.001],passable:true})}}
-let {L,R,A,B}=parts;if(isMenu){if(parts.panel.size.x!==.001)parts.panel.size=[.001,.001,.001]}else{if(parts.panel.size.x<.01)parts.panel.size=[1.146,.2674,.001];if(!parts.panel.panel)parts.panel.panel=true}L.at.x=-.421;R.at.y=-.328;L.at.y=-.34+.055*(f.lift||0);R.at.x=.365+.068*(f.cyclicX||0);R.at.z=-.47-.073*(f.cyclicY||0);R.rotation.z=-.21*(f.cyclicX||0);A.at.z=-.62-.065*f.turn;B.at.z=-.62+.065*f.turn}
+if(f.cabin){if(parts&&!parts.gl){for(let it of [parts.L,parts.R,parts.A,parts.B,parts.left,parts.right,parts.panel])if(it)destroy(it);parts=null}if(!parts||parts.owner!==f.cabin){let make=(k,x,y,z)=>spawn({grips:k,at:[f.cabin,x,y,z],rotation:[0,0,0],passable:true});parts={owner:f.cabin,left:sleeve(f.cabin),right:sleeve(f.cabin),gl:make(4,-.38,-.33,-.46),gr:make(5,.35,-.33,-.46),L:make(1,-.421,-.34,-.535),R:make(2,.365,-.328,-.47),A:make(3,-.14,-.646,-.62),B:make(3,.14,-.646,-.62),panel:spawn({panel:true,at:[f.cabin,0,-.443,-.907],size:[1.146,.2674,.001],passable:true})}}
+let {L,R,A,B}=parts;if(isMenu){if(parts.panel.size.x!==.001)parts.panel.size=[.001,.001,.001]}else{if(parts.panel.size.x<.01)parts.panel.size=[1.146,.2674,.001];if(!parts.panel.panel)parts.panel.panel=true}poseArms(parts,f);A.at.z=-.62-.065*f.turn;B.at.z=-.62+.065*f.turn}
 if(isMenu){stamp=-2;return}
 if(T>=stamp&&T-stamp<(f.vr?.06:.075))return;stamp=T
 box(0,0,960,224,m)

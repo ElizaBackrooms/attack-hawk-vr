@@ -6,7 +6,7 @@ import "lib/frame/words";
 export const listed = ["fragment", "post", "overlay", "hidden", "hiding_", "hidBy_", "peaked_", "scene", "scene_at_", "sceneSampled_", "depth", "shownAs_"];
 // (four bytes a pixel and no alpha, where no part needs one: the depth says where nothing drew, `bare_`. `through`: its format where one does)
 import {sceneSize} from '../budget.js'
-export const detailRange=[.5,1]
+export const detailRange=[.65,1]
 export const textures = { scene: { format: "rg11b10ufloat", through: "rgba16float", size: sceneSize }, depth: { format: "depth32float", size: sceneSize } };
 export const passes = [
   { label: "scene", shader: "fragment", target: ["scene", "depth"] },

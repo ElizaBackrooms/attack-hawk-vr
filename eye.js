@@ -22,7 +22,7 @@ fn post(c:vec3f,uv:vec2f)->vec3f{
  let ab=abs(dot(a-b,lum));let de=abs(dot(d-e,lum));
  let crossEdge=abs(dot(c-avg,lum));
  let contrast=max(ab,de)+crossEdge;
- let weight=smoothstep(.037,.31,contrast)*(.32+.085*v);
+ let weight=smoothstep(.037,.31,contrast)*(.32+.085*v)*select(1.,1.35,vr>.5);
  // Bias along an edge, not across it. Isolated points retain their cores.
  let along=select(a+b,d+e,ab>de)*.5;
  var col=mix(c,mix(avg,along,.39),weight*(1.-.65*gfx));
@@ -39,11 +39,11 @@ fn post(c:vec3f,uv:vec2f)->vec3f{
  // detector and the bloom share their four samples; never sharpen text.
  if(gfx<-.5){
   let unsharp=clamp(c-avg,vec3f(-.054),vec3f(.054));
-  col=max(vec3f(0.),col+.30*unsharp*(1.-smoothstep(.08,.29,contrast)));
+  col=max(vec3f(0.),col+select(.30,.48,vr>.5)*unsharp*(1.-smoothstep(.08,.29,contrast)));
  }
  let hot=max(avg-.66,vec3f(0.));
- var halo=hot*mix(.15,.24,clamp(-gfx,0.,1.));
- if(camera.detail>.83 && vr<.5){
+ var halo=hot*mix(.15,.24,clamp(-gfx,0.,1.))*select(1.,.62,vr>.5);
+ if(camera.detail>.83 || (vr>.5 && camera.detail>.7)){
   let b1=scene(clamp(uv+px*vec2f(2.46,2.46),px,hi)).rgb;
   let b2=scene(clamp(uv+px*vec2f(-2.46,2.46),px,hi)).rgb;
   let b3=scene(clamp(uv-px*vec2f(2.46,2.46),px,hi)).rgb;

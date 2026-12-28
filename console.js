@@ -38,14 +38,14 @@ function render(f,rows,foil,hover){let s=f.scene,p=f.settings,m=f.mission,cfg=mi
   }
   block(12,168,312,21,'#0c2430fb');g.save();g.translate(0,-20);patchBar(g,p);g.restore()
  }
- else{block(5,6,326,449,'#061614fa');block(5,6,326,4,gold);if(s!=='pins'&&s!=='log'&&s!=='debrief'&&s!=='lesson'){text(s==='pause'?'':s==='center'?'':s==='settings'?'SETTINGS   /   '+(parent==='pause'?'IN FLIGHT':'TITLE'):'AH  /  07     •     KESTREL COMMAND',19,30,13,mint);text(({select:'Flight roster',brief:cfg.name,load:'Select loadout',center:'Seated calibration',settings:'Pilot settings',restart:'Restart sortie?',end:'End sortie?',credits:'Credits',help:guide[help][0],pause:'Mission hold',debrief:f.result})[s]||'',17,60,24,paper);line(18,66,320,66,'#476259')}}
+ else{block(5,6,326,449,'#061614fa');block(5,6,326,4,gold);if(s!=='pins'&&s!=='log'&&s!=='debrief'&&s!=='lesson'){text(s==='pause'?'':s==='center'?'':s==='settings'?'SETTINGS   /   '+(parent==='pause'?'IN FLIGHT':'TITLE'):'AH  /  07     •     KESTREL COMMAND',19,30,13,mint);text(({select:'Flight roster',brief:cfg.name,load:'Select loadout',center:'Seated calibration',settings:'Pilot settings',restart:'Restart sortie?',end:'Leave flight?',credits:'Credits',help:guide[help][0],pause:'Paused',debrief:f.result})[s]||'',17,60,24,paper);line(18,66,320,66,'#476259')}}
  function notes(lines,y=99,gap=27){lines.forEach((a,j)=>text(a,18,y+j*gap,13,j===0?mint:paper))}
  if(s==='lesson')lessonArt(g)
  if(s==='field')board(g,p)
  if(s==='school')card(g,quiz,answer)
- if(s==='end'||s==='restart')notes([cfg.name.toUpperCase(),'This flight will not be scored.','Best scores and unlocks stay saved.',s==='end'?'Return to the title screen?':'Start again with this loadout?'],107,32)
+ if(s==='end'||s==='restart')notes([cfg.name.toUpperCase(),'This flight will not be scored.','Best scores and unlocks stay saved.',s==='end'?'Return to the main menu?':'Start again with this loadout?'],107,32)
  if(s==='settings'){
-  block(14,71,308,24,'#173b31');text(flashEnd>time.now?flash:'AUTO-SAVE  /  PILOT PROFILE',168,88,14,mint,'center')
+  block(14,71,308,24,'#173b31');text(flashEnd>time.now?flash:cursor===0?(p.grab?'L LIFT + TURN  /  R TRAVEL':'STICKS: L LIFT + YAW  /  R FLY'):'AUTO-SAVE  /  PILOT PROFILE',168,88,14,mint,'center')
  }
  if(s==='select')roster(g,p)
  if(s==='brief')dossier(g,f)
@@ -60,9 +60,11 @@ function render(f,rows,foil,hover){let s=f.scene,p=f.settings,m=f.mission,cfg=mi
   for(let j of [-1,1]){line(168+j*18,118,168+j*116,118,mint,2);line(168+j*42,112,168+j*42,124,mint,2);line(168+j*14,118,168,127,gold,3)}
   block(166,108,4,10,gold);text('SIT UPRIGHT  /  FACE AHEAD',168,158,17,paper,'center')
   text('Press A or either trigger',168,184,15,mint,'center')
-  text('LEFT STICK CLICK',18,233,15,gold);text('Tap to centre  •  Hold to pause',18,256,15,paper)
-  text('Look around freely. Nose aims.',18,280,15,paper)
-  text(m===1&&!p.trained?'Hover 30 s at 16–28 m.':'Release sticks to hold position.',18,311,14,mint)
+  text(p.grab?'GRAB  /  SQUEEZE SIDE GRIPS':'ANALOG  /  THUMBSTICKS',18,226,16,gold)
+  text(p.grab?'Left: lift or slide to turn.':'Left: lift and turn.',18,247,14,paper)
+  text(p.grab?'Right: push, pull or slide.':'Right: forward, back and slide.',18,266,14,paper)
+  text('Hold left stick click for menu.',18,285,14,mint)
+  text(p.grab?'Green = held. Release to slow.':m===1&&!p.trained?'Hover 30 s at 16–28 m.':'Release sticks to hold position.',18,311,14,mint)
  }else if(s==='center')notes(['Face straight ahead and sit upright.','Quest: tap Enter VR top-right first.','Choose CENTRE AND LAUNCH to start.','',m===1?'Lift to 16–28 m. Hold still 30 s.':'Release both sticks for stable hover.',m===1?'Fly out to skip. You can recentre':'You can recentre',pointer.touch?'by tapping ZERO.':'by pressing T.'])
  if(s==='pause'){
   text(cfg.name.toUpperCase(),18,81,13,mint);text(clock(f.elapsed)+(m===4?'':' / '+clock(cfg.par)),318,81,13,gold,'right')
@@ -93,7 +95,7 @@ function render(f,rows,foil,hover){let s=f.scene,p=f.settings,m=f.mission,cfg=mi
    const set=f.justSeated>time.now
    let action=f.xrHint==='sync'?'QUEST  /  SEATED':waiting?(f.xrHint==='connect'?'RELINK ':'WAKE ')+missing+' TOUCH':!f.insideXR?'Y  →  STEP IN':set?'SEAT CENTRED':s==='pause'?'A / TRIGGER: CONFIRM':'A OR EITHER TRIGGER'
    let sub=f.xrHint==='sync'?'Face straight ahead':waiting?(f.xrHint==='connect'?(f.hands?'Reconnect in VR':'Reconnect both in VR'):'Tap a trigger to wake'):
-     !f.insideXR?'Aim at Step In, pull trigger':s==='pause'?'Tap L stick to centre':'Stick to move  •  B back'
+     !f.insideXR?'Aim at Step In, pull trigger':s==='pause'?'B resumes  •  ↓ Main menu':'Stick to move  •  B back'
    for(let j=0;j<2;j++){
     let x=21+j*29,on=f.hands&(1<<j),c=on?mint:gold
     block(x,y+6,25,h-12,on?mint:'#49311b');block(x,y+6,25,2,c);block(x,y+h-8,25,2,c)
@@ -119,7 +121,7 @@ function render(f,rows,foil,hover){let s=f.scene,p=f.settings,m=f.mission,cfg=mi
    if(fitted){block(212,y+7,81,h-14,gold);text('FITTED',252,mid+6,16,ink,'center')}
    else text(['Recommended','More cannon','Heavy arms'][j],289,mid+5,15,fg,'right')
    text(active?'▶':'›',314,mid+6,14,fg,'right')
-  }else if(s==='settings'&&j===3){swatch(g,p.graphics,y,fg)}else if(slider!=null){text(label,22,mid+5,14,fg);text(String(slider),119,mid+5,14,fg,'right');
+  }else if(s==='settings'&&j===4){swatch(g,p.graphics,y,fg)}else if(slider!=null){text(label,22,mid+5,14,fg);text(String(slider),119,mid+5,14,fg,'right');
    for(let k of [0,1]){let x=130+k*150;block(x,y+4,37,h-8,active?'#6ed7ac':'#265148');text(k?'+':'−',x+18,mid+7,21,fg,'center')}
    block(174,mid-2,99,4,'#456962');block(174,mid-2,slider*.99,4,active?ink:mint);block(171+slider*.99,mid-9,6,18,active?ink:gold)
   }else if(s==='load'&&j===3){text('LAUNCH  /  '+kit,26,mid+6,18,fg);text(active?'▶':'›',308,mid+6,16,fg,'right')}else{g.fillStyle=fg;g.font='bold 15px monospace';g.textAlign='left';g.fillText(label,title?56:26,mid+(rows[j].sub?-3:5),title?238:266);if(rows[j].sub){g.font='bold 12px monospace';g.fillStyle=active?'#194642':disabled?'#96afa9':grey;g.fillText(rows[j].sub,title?56:26,mid+14,title?238:264)};text(disabled?'×':active?'▶':'›',308,mid+6,16,fg,'right')}
@@ -147,7 +149,7 @@ export function menu(f,i,t,cam,launch,quit){let s=f.scene,p=t.pilot,m=f.mission
   else if(['help','settings','credits'].includes(s))go(parent)
   else if(s==='pins')go('log')
   else if(s==='log')go('debrief')
-  else if(s==='debrief'){quit();go('select')}
+  else if(s==='debrief'){quit();if(m!==4)go('select')}
   else if(s==='brief')go(origin)
   else if(s==='load')go('brief')
   else if(s==='center')go('load')
@@ -168,9 +170,10 @@ export function menu(f,i,t,cam,launch,quit){let s=f.scene,p=t.pilot,m=f.mission
  if(s==='brief'){row('CHOOSE LOADOUT',()=>go('load'));row(origin==='title'?'BACK TO TITLE':'BACK TO ROSTER',back)}
  if(s==='load'){presets.forEach((a,j)=>row((p.preset===j?'◆ ':'  ')+a.toUpperCase()+(j===0?'  /  RECOMMENDED':''),()=>{p.preset=j}));row('LAUNCH  /  '+presets[p.preset].toUpperCase(),()=>{if(!p.trained&&m===1||f.vr&&!f.centered)go('center');else launch()});row('BACK',back)}
  if(s==='center'){row('CENTRE AND LAUNCH',()=>{launch();f.reseat=true;f.centered=true;f.checkSeat=!!f.vr});row('BACK',back)}
- if(s==='pause'){row('RESUME',resume);row('PILOT SETTINGS',sub('settings'));row('HOW TO PLAY  /  DRY RUN',sub('help'));row('CREDITS',sub('credits'));row('RESTART',()=>go('restart'));row('END SORTIE',()=>go('end'))}
- if(s==='restart'||s==='end'){row('CANCEL  /  BACK TO PAUSE',back);row(s==='restart'?'YES  /  RESTART':'YES  /  END SORTIE',s==='restart'?launch:quit)}
+ if(s==='pause'){row('RESUME',resume);row('MAIN MENU',()=>go('end'),false,null,'Leave flight  /  Keep saved progress');row('PILOT SETTINGS',sub('settings'));row('HOW TO PLAY  /  DRY RUN',sub('help'));row('CREDITS',sub('credits'));row('RESTART',()=>go('restart'))}
+ if(s==='restart'||s==='end'){row('CANCEL  /  BACK TO PAUSE',back);row(s==='restart'?'YES  /  RESTART':'YES  /  MAIN MENU',s==='restart'?launch:quit)}
  if(s==='settings'){
+  row('VR FLIGHT    '+(p.grab?'GRAB  /  HANDS':'ANALOG  /  STICKS'),()=>{p.grab=!p.grab})
   row('DIFFICULTY   '+['CADET','NORMAL','ACE'][p.difficulty],d=>p.difficulty=(p.difficulty+d+3)%3)
   row('COMFORT      '+['STANDARD','GENTLE','SNAP YAW'][p.comfort%3],d=>p.comfort=(p.comfort+d+3)%3)
   row('INVERT AIM   '+(p.invert?'ON':'OFF'),()=>p.invert=!p.invert)
@@ -193,9 +196,9 @@ export function menu(f,i,t,cam,launch,quit){let s=f.scene,p=t.pilot,m=f.mission
   row('BACK TO FIELD SCHOOL',back)
  }
  if(s==='credits')row('BACK',back)
- if(s==='debrief'){if(f.win&&m<3)row('NEXT  /  '+missions[m+1].name.toUpperCase(),()=>{quit();origin='select';f.mission=m+1;go('brief')},false,null,missions[m+1].site+'  •  par '+clock(missions[m+1].par)+'  •  S '+missions[m+1].rank[2]);row((f.win?'REPLAY':'RETRY')+'  /  '+missions[m].name.toUpperCase(),launch,false,null,m===4?toyLine(p):'Best '+(p.best[m-1]||'—')+'  •  S '+missions[m].rank[2]);row(f.newPins?'FLIGHT LOG  /  '+f.newPins+' NEW PATCH'+(f.newPins>1?'ES':''):'FLIGHT LOG  /  BREAKDOWN',()=>go('log'),false,null,f.patchLead?f.patchLead+(f.newPins>1?' +'+(f.newPins-1):'')+(f.newPins?'':' REPEAT')+'  •  '+(f.chainUp?'RECORD ×'+f.fun.bestChain:'STYLE '+f.fun.score):styleLine(f));row('MISSION SELECT',()=>{quit();go('select')})}
+ if(s==='debrief'){if(f.win&&m<3)row('NEXT  /  '+missions[m+1].name.toUpperCase(),()=>{quit();origin='select';f.mission=m+1;go('brief')},false,null,missions[m+1].site+'  •  par '+clock(missions[m+1].par)+'  •  S '+missions[m+1].rank[2]);row((f.win?'REPLAY':'RETRY')+'  /  '+missions[m].name.toUpperCase(),launch,false,null,m===4?toyLine(p):'Best '+(p.best[m-1]||'—')+'  •  S '+missions[m].rank[2]);row(f.newPins?'FLIGHT LOG  /  '+f.newPins+' NEW PATCH'+(f.newPins>1?'ES':''):'FLIGHT LOG  /  BREAKDOWN',()=>go('log'),false,null,f.patchLead?f.patchLead+(f.newPins>1?' +'+(f.newPins-1):'')+(f.newPins?'':' REPEAT')+'  •  '+(f.chainUp?'RECORD ×'+f.fun.bestChain:'STYLE '+f.fun.score):styleLine(f));row(m===4?'MAIN MENU':'MISSION SELECT',()=>{quit();if(m!==4)go('select')})}
  if(s==='log'){row('BACK TO DEBRIEF',back);row('EVENT PATCHES  /  '+(f.pinCount||0)+' OF 7',()=>go('pins'),false,null,(f.newPins||0)+' NEW   /   '+(f.repeatPins||0)+' REPEAT   •   CHAIN +'+(f.fun?.chainPaid||0))}
- if(s==='pins'){row('BACK TO FLIGHT LOG',back);row('TITLE',quit)}
+ if(s==='pins'){row('BACK TO FLIGHT LOG',back);row('MAIN MENU',quit)}
  let W=canvas.width,H=canvas.height,vr=f.vr,scale=Math.min((W-46)/336,(H-28)/460,1.24),x=W/2-(W/H>1.28&&s==='title'?W*.235:12),y=H/2
  let changedPage=s!==oldScene||s==='lesson'&&lessonKey.startsWith('end')&&!cache.includes('|end')
  if(changedPage){
@@ -203,14 +206,14 @@ export function menu(f,i,t,cam,launch,quit){let s=f.scene,p=t.pilot,m=f.mission
   cursor=s==='load'?p.preset:s==='select'?(oldScene==='brief'?m:recommended(p))-1:0
   if((s==='title'||s==='pause')&&['help','settings','credits'].includes(oldScene))cursor=returnRow
   if(s==='title'&&(oldScene==='brief'||oldScene==='lesson'&&destination==='brief'))cursor=1
-  if(s==='pause'&&['restart','end'].includes(oldScene))cursor=oldScene==='end'?5:4
+  if(s==='pause'&&['restart','end'].includes(oldScene))cursor=oldScene==='end'?1:5
   if(s==='debrief'&&oldScene==='log')cursor=rows.length-2
-  if(oldScene==='field')cursor=s==='settings'?9:s==='help'?2:cursor
+  if(oldScene==='field')cursor=s==='settings'?10:s==='help'?2:cursor
   if(oldScene==='school'&&s==='field')cursor=quiz>=5?2:quiz>=2?1:0
   oldScene=s;cache=''
  }
  cursor=Math.min(rows.length-1,cursor)
- const stride=s==='settings'&&rows.length>=11?31:s==='settings'&&rows.length===10?34:s==='settings'&&rows.length>=9?38:s==='settings'&&rows.length===8?42:s==='settings'?47:49
+ const stride=s==='settings'&&rows.length===12?28:s==='settings'&&rows.length>=11?31:s==='settings'&&rows.length===10?34:s==='settings'&&rows.length>=9?38:s==='settings'&&rows.length===8?42:s==='settings'?47:49
  rows.forEach((r,j)=>{r.h=s==='settings'?stride-4:43;r.y=s==='pause'?184+j*44:s==='debrief'?250+(4-rows.length+j)*46:435-(rows.length-j)*stride})
  let key=[s,W,H,vr,help,m,f.xrHint,f.hands,f.insideXR,f.justSeated>time.now,rows.length].join(' ')
  if(!panel)panel=spawn({terminal:true,passable:true,at:[cam,0,0,-.27],rotation:[0,0,0],size:[1,1,.001]})
@@ -225,7 +228,10 @@ export function menu(f,i,t,cam,launch,quit){let s=f.scene,p=t.pilot,m=f.mission
  if(vr&&old&&handMode&&px&&px.x>=12&&px.x<=324&&px.y>=old.y-2&&px.y<=old.y+old.h+2)over=lastHit
  const nav=s!=='lesson'&&(i.prev||i.next||i.minus||i.plus)
  if(changedPage||nav){handMode=false;sticky=px}
- else if(!handMode&&px&&(!sticky||Math.hypot(px.x-sticky.x,px.y-sticky.y)>9)){handMode=true}
+ else if(!handMode&&px){
+  if(vr&&!sticky&&!i.trigger)sticky=px
+  else if(!sticky||i.trigger||Math.hypot(px.x-sticky.x,px.y-sticky.y)>9)handMode=true
+ }
  lastHit=over
  if(handMode&&over>=0&&slide<0&&!rows[over].disabled)cursor=over
  if(nav&&(i.prev||i.next)){let step=i.next?1:-1;for(let j=0;j<rows.length;j++){cursor=(cursor+rows.length+step)%rows.length;if(!rows[cursor].disabled)break}}
@@ -248,7 +254,7 @@ export function menu(f,i,t,cam,launch,quit){let s=f.scene,p=t.pilot,m=f.mission
  if(trainer&&vr&&i.confirm&&!lessonKey.startsWith('3:'))confirm=true
  if(picked>=0)cursor=picked
  if(tap>=0)cursor=tap
- const adjust=nav&&(i.plus||i.minus)&&(s==='settings'&&cursor<9||s==='help'&&cursor===1)
+ const adjust=nav&&(i.plus||i.minus)&&(s==='settings'&&cursor<10||s==='help'&&cursor===1)
  if(i.back||i.pause&&!trainer){mix.cue?.('click',f);back()}
  else if(confirm||tap>=0||picked>=0||adjust){
   let r=rows[cursor],initial=picked>=0?trigger:tap<0||start
@@ -257,7 +263,7 @@ export function menu(f,i,t,cam,launch,quit){let s=f.scene,p=t.pilot,m=f.mission
   if(initial)mix.cue?.('click',f)
   if(!r.disabled&&(initial||slideX==null||Math.abs(location-slideX)>1.5)){
    r.action(i.minus?-1:1,location)
-   if(s==='settings'&&cursor<9){flash='SAVED  /  '+['Cadet Normal Ace'.split(' ')[p.difficulty],['Standard','Gentle','Snap yaw'][p.comfort],p.invert?'Inverted':'Normal aim',['PS1','PS1 Soft','Dreamcast','PS2'][p.graphics],p.hideRadio?'Radio text off':'Radio text on','Master '+p.master+'%','Music '+p.music+'%','Effects '+p.effects+'%','Voice '+p.voice+'%'][cursor];flashEnd=time.now+1.45;slideX=location}
+   if(s==='settings'&&cursor<10){flash='SAVED  /  '+[p.grab?'Grab • squeeze side grips':'Analog sticks','Cadet Normal Ace'.split(' ')[p.difficulty],['Standard','Gentle','Snap yaw'][p.comfort],p.invert?'Inverted':'Normal aim',['PS1','PS1 Soft','Dreamcast','PS2'][p.graphics],p.hideRadio?'Radio text off':'Radio text on','Master '+p.master+'%','Music '+p.music+'%','Effects '+p.effects+'%','Voice '+p.voice+'%'][cursor];flashEnd=time.now+1.45;slideX=location}
   }
  }
  let foil=s==='debrief'&&!me.reduceMotion&&!me.reduceFlashing?Math.min(10,Math.max(0,Math.floor((time.now-(f.debriefStart??f.endAt))*9))):10

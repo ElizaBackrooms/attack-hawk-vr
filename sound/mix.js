@@ -395,6 +395,15 @@ function play(name,f,d,rate=1,src=null){
  if(name==='launch'&&d<5)oneShot('rocket',gain*.36,.77,true)
  if(name==='blast'&&d<320)oneShot('hit',gain*.23,.59,true)
 }
+// Two differently weighted catches. Short mechanical bite, no warning tones.
+export function leverClick(f,right,closed){
+ check(f)
+ if(muted)return
+ const v=volume(f,'effects')*(alarm?.5:1)
+ if(v<.001)return
+ if(closed)oneShot('breech',.108*v,right?1.38:1.04)
+ oneShot('click',(closed?.215:.113)*v,(right?1.3:1)*(closed?1:.72))
+}
 export function cue(name,f,distance=0,rate=1,src=null){
  check(f)
  if(name==='objective'){

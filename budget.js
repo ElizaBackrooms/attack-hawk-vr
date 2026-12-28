@@ -1,7 +1,7 @@
 // Keep headroom before a busy area fills the windscreen. Drop quickly, restore
 // one step only after a quiet stretch. Scene and depth use the identical scale.
 export const load={vr:false,scale:1,fx:1}
-const tiers=[1,.89,.78,.68]
+const tiers=[1,.94,.86,.76]
 // The PS2 picture may use full eye resolution once there is real
 // headroom. Never add a tier in combat or on a slow/unknown GPU.
 let step=0,recover=0,lastVR=false,clock=0,relief=0
@@ -26,7 +26,7 @@ function move(t,visible){let space=visible?1:2;if(t.at.space!==space)t.at.space=
 function cullPack(f,t,head){
  if(t>=cullAt&&t-cullAt<.16)return
  cullAt=t
- const base=load.vr?.82:1,y=f.yaw||0,dx=head?head[0]:-Math.sin(y),dz=head?head[2]:-Math.cos(y)
+ const base=1,y=f.yaw||0,dx=head?head[0]:-Math.sin(y),dz=head?head[2]:-Math.cos(y)
  // Padded cone outside both eye frusta. Head pose is world space;
  // keep everything when pose is unavailable or looking straight down.
  function outside(x,z,r,d){return (!load.vr||head)&&dx*x+dz*z< -r-d*(load.vr?.48:.25)}
@@ -36,7 +36,7 @@ function cullPack(f,t,head){
   for(let i=0;i<4;i++){
    let x=(i%2?238:102)-f.a.x,z=(i<2?-742:-575)-f.a.z,d=Math.hypot(x,z)
    let lot=streets[i]??(streets[i]={})
-   let visible=d<2050&&!outside(x,z,115,d),far=complete&&d>(lot.low?400:485);lot.low=far
+   let visible=d<2050&&!outside(x,z,115,d),far=complete&&d>(lot.low?540:650);lot.low=far
    for(const low of [false,true]){
     const key=low?'lod':'full',active=visible&&far===low
     let u=lot[key]
@@ -68,8 +68,10 @@ export function budget(f,head){
  let slow=gpu.benchmark>2.4
  let target=detail<.58?3:detail<.8?2:detail<.96?1:0
  if(vr){
-  const native=f.settings?.graphics===3 && gpu.benchmark>0 && gpu.benchmark<1.25 && !busy && !fighting
-  target=Math.max(target,slow?2:native?0:1);if(busy||fighting)target=Math.max(target,slow&&fighting?3:2)}
+  // Quest headsets read soft below native: hold full res unless the
+  // engine detail signal or a slow GPU proves overload. Combat alone
+  // no longer cuts resolution.
+  target=detail<.55?2:detail<.75?1:0;if(slow&&fighting)target=Math.max(target,2)}
  else if(slow&&f.scene==='fly'&&(busy||fighting))target=Math.max(target,1)
  // Avoid reallocating both render targets for an isolated dip. Keep
  // immediate cuts for stereo entry, known combat load or a severe drop.
@@ -91,7 +93,7 @@ export function budget(f,head){
  }
  load.vr=vr;load.scale=tiers[step]
  if(!settling()||f.scene==='fly')cullPack(f,t,head)
- let fx=Math.max(.25,Math.min(1,detail*detail)*(vr?.64:1)*load.scale)
+ let fx=Math.max(.35,Math.min(1,detail*detail)*(vr?.8:1)*load.scale)
  // Cap immediately on overload. Let optional smoke density ease back in.
  load.fx=vr!==lastVR||reset?fx:Math.min(fx,load.fx+delta*.36)
  lastVR=vr

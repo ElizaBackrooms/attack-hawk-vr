@@ -83,7 +83,7 @@ let warning=f.warning||(homing?'FLARE + TURN HARD':f.hot?'CEASE FIRE - GUN HOT':
 let combat=f.shell||f.tankUntil>T?'SHELL - MOVE':hp<125?'ENGINE FIRE - LAND':hp<250?'SMOKING - LAND SOON':''
 if(!hp||hp<100&&warning.startsWith('LAND'))combat=''
 const hold=f.pressFill||0,missing=vr&&f.hands!==3
-const linkText=!vr||f.xrHint==='sync'?'':missing?(f.hands===1?'R':f.hands===2?'L':'L + R')+'  /  '+(f.xrHint==='connect'?'RECONNECT IN VR':'WAKE TOUCH'):!f.insideXR?'Y  →  STEP IN':hold>.18?'PAUSING':f.checkSeat?'FACE AHEAD':f.justSeated>time.now?'CENTRED':f.linkUntil>time.now?'TOUCH LIVE':''
+const linkText=!vr||f.xrHint==='sync'?'':missing?(f.hands===1?'R':f.hands===2?'L':'L + R')+'  /  '+(f.xrHint==='connect'?'RECONNECT IN VR':'WAKE TOUCH'):!f.insideXR?'Y  →  STEP IN':hold>.08?'OPENING MENU':f.checkSeat?'FACE AHEAD':f.justSeated>time.now?'CENTRED':f.linkUntil>time.now?'TOUCH LIVE':f.handMode?'':f.elapsed<9||f.justSeated+4>time.now?'HOLD L STICK • MENU':''
 let hint=f.hint
 if(f.training&&hint==='HOLD FIRE 3S TO SKIP'){
  if(f.skipHold>0)hint='SKIP  '+Math.floor(f.skipHold/2.5*100)+'%'
@@ -95,7 +95,9 @@ const gain=recent.reduce((a,v)=>a+v.value,0)
 const score=loss?loss.label+' '+loss.value:recent.length?(recent.length===1?recent[0].label:'TOTAL')+' +'+gain:''
 const ribbon=T-f.ribbonAt<2.25?f.ribbon:''
 const primary=warning||combat,extra=warning&&combat?combat:''
-let notice=linkText||extra||loss&&score||ribbon||score||hint
+const grip=f.handMode&&!primary&&!f.result&&(f.elapsed<10||f.gripNotice>T)
+const heldText=grip?(f.gripNotice>T?'L '+(f.grabL?'HELD':'OPEN')+'  •  R '+(f.grabR?'HELD':'OPEN'):!f.grabL&&!f.grabR?'SQUEEZE BOTH SIDE GRIPS':!f.grabL?'SQUEEZE L • LIFT + TURN':!f.grabR?'SQUEEZE R • MOVE':'L LIFT + TURN  •  R MOVE'):''
+let notice=linkText||extra||loss&&score||ribbon||score||heldText||hint
 if(ribbon&&notice===ribbon&&score&&!loss)notice+='  +'+gain
 let tone=linkText?(missing?amber:cyan):extra?amber:loss?red:ribbon?green:score?amber:white
 let leg=f.leg&&!f.result,total=f.mission===1?3:5,cap=leg?(small?61:75):0

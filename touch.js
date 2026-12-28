@@ -17,12 +17,16 @@ export function touch(pads,scene){
   mask=buttons|axes
   if(right){i.pitch=expo(-y);i.strafe=expo(x);i.fire=down(0);i.lock=down(1);held.cycle=down(4);held.flare=down(5);held.optics=down(3)}
   else{i.lift=expo(-y);i.yaw=expo(-x);i.ord=down(0);i.brake=down(1);held.hover=down(4);held.pause=down(5);held.center=down(3)}
-  if(q&&pos){if(right)rayR={q,pos,right};else rayL={q,pos,right}}
+  if(q&&pos){
+   const squeeze=Math.max(0,Math.min(1,b[1]?.value??(b[1]?.pressed?1:0)))
+   const ray={q,pos,right,squeeze,actuator:pad.hapticActuators?.[0]||pad.vibrationActuator}
+   if(right)rayR=ray;else rayL=ray
+  }
   if(Math.abs(y)>Math.abs(Y)){Y=y;stickY=bit}if(Math.abs(x)>Math.abs(X)){X=x;stickX=bit}
  }
  held.confirm=held.cycle;held.back=held.flare;held.prev=Y<-.5;held.next=Y>.5;held.minus=X<-.5;held.plus=X>.5;held.recover=false;if(i.brake&&i.lock){if(!chordAt)chordAt=time.now;if(time.now-chordAt>=.35&&!chordFired){held.recover=true;chordFired=true}}else{chordAt=0;chordFired=false}
  held.leftTrigger=i.ord;held.rightTrigger=i.fire
- i.hands=mask;i.leftKeys=!!(buttons&1)
+ i.hands=mask;i.leftKeys=!!(buttons&1);i.port=rayL;i.starboard=rayR
  // Suppress wake presses, not stick input. A second pad must not erase
  // a real button edge on the already-connected hand in the same tick.
  let fresh=buttons&~seeded,sticks=axes&~(seeded>>2)

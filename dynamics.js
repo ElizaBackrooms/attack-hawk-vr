@@ -123,16 +123,20 @@ export function fly(dt,f,i){if(!(dt>0)||!isFinite(dt))return;dt=Math.min(dt,.05)
  // Brake/hover is not a drone snap-stop: cyclic stays alive at fine
  // authority (~16%) so the pilot can nudge/position while braking.
  let fine=(f.alt<8?.45+.55*f.alt/8:1)*(cut?.35:1)*(braking?.16:1),fore=canDrive?i.pitch*fine:0,side=canDrive?i.strafe*fine:0
+ const settle=i.vr&&!cut&&!braking?f.settle||0:0
  f.cyclicX=side;f.cyclicY=fore
  // Jerk ease: cyclic spools in (slower applying power than releasing it),
  // so acceleration builds like a heavy airframe instead of stepping.
  // Attitude below still follows the raw stick, so the nose leads velocity.
  const spool=(cur,tgt,up,down)=>cur+(tgt-cur)*ease(Math.abs(tgt)>Math.abs(cur)&&tgt*cur>=0?up:down)
- f.cycF=spool(f.cycF||0,fore,2.4,3.4);f.cycS=spool(f.cycS||0,side,2.8,3.6)
+ f.cycF=spool(f.cycF||0,fore,2.4+settle*1.6,3.4+settle*5);f.cycS=spool(f.cycS||0,side,2.8+settle*1.6,3.6+settle*5)
  // A lateral command also coordinates the nose when the pilot flies forward.
  const maxYaw=(slow?30:45)*Math.PI/180
  if(!i.vr){if(Math.abs(i.yaw)>.1||rescue)f.aimDebt=0;else f.aimDebt=cap(f.aimDebt+i.pan,1.55)}
  let manual=cap(i.yaw+f.aimDebt*9/maxYaw),bankTurn=f.bank*1.15*Math.min(1,f.speed/25),rate=cap(manual+bankTurn/(maxYaw||1)*.42-side*Math.max(0,fore)*.18)*maxYaw
+ // Split Grab: heading belongs entirely to the left hand. No bank
+ // coupling, even in a forward slide; keep the comfort turn-rate cap.
+ if(f.handMode)rate=snap?0:cap(i.yaw)*maxYaw
  if(rescue||f.alt<=.05&&lift<=0)rate=0;else if(cut)rate*=.35
  f.turn=cap(f.turn+(rate-f.turn)*ease(slow?6:10),maxYaw)
  if(Math.abs(f.aimDebt)>0){let applied=cap(f.turn*dt,Math.abs(f.aimDebt));if(applied*f.aimDebt>0)f.aimDebt-=applied}
@@ -156,7 +160,14 @@ export function fly(dt,f,i){if(!(dt>0)||!isFinite(dt))return;dt=Math.min(dt,.05)
  // Weight: 0-35 m/s in ~2.1s with spool (was ~1s), coast keeps
  // momentum, brake 55->5 m/s in ~1s neutral (was 55->2 in 0.5s).
  let drag=ease(cut?.18:grounded?8:braking?(rescue?3:2.3):canDrive&&(fore||side)?.72:1.05)
- {let th=f.turn*dt*.55,cs=Math.cos(th),sn=Math.sin(th),vx=f.vx*cs-f.vz*sn;f.vz=f.vx*sn+f.vz*cs;f.vx=vx}
+ if(settle&&canDrive){
+  // Active leveling settles the rotor quicker on release and reversals,
+  // but retains a short glide, distinct from the dedicated air brake.
+  const reversing=(drive*(-s*f.vx-c*f.vz)+slip*(c*f.vx-s*f.vz))<0
+  let effort=Math.min(1,Math.hypot(fore,side)*4)
+  drag=ease(((fore||side)?.72:1.05)+settle*(reversing?1.18:1.1-.76*effort))
+ }
+ {let th=f.turn*dt*(f.handMode&&!snap&&!cut&&!braking?.84:.55),cs=Math.cos(th),sn=Math.sin(th),vx=f.vx*cs-f.vz*sn;f.vz=f.vx*sn+f.vz*cs;f.vx=vx}
  f.vx+=((slip*c-drive*s)*scale-f.vx)*drag;f.vz+=((-slip*s-drive*c)*scale-f.vz)*drag
  // Subtle valley gust above 18 m: slow deterministic push, halved in
  // gentle comfort, never on the pad or in autorotation.

@@ -1,6 +1,7 @@
 you:
   per: player
   walk: {}
+  gyro: {}
   pilot: {}
   record: {}
   verdict: 0

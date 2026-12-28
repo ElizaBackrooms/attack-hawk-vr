@@ -1,3 +1,5 @@
+import {observe} from './recorder.js'
+import {controlsInSeat} from './gyro.js'
 import {dress} from './hangar.js'
 import {contactArt} from './keel.js'
 import * as events from './mission.js'
@@ -70,9 +72,10 @@ export function step(rawDt){let dt=Math.min(rawDt,.05);for(let t of having('walk
   f.lostHands=(f.lostHands||0)+dt
   f.xrHold=!!(wasHeld||!i.hands||f.lostHands>1.5)
  }else{f.lostHands=0;f.xrHold=false}
+ controlsInSeat(f,i,t,dt)
  if(f.xrHold&&!wasHeld)page.breather(60)
  if(wasHeld&&!f.xrHold&&!i.pause)page.breather(0)
- if(f.scene==='fly'&&i.pause&&!f.result){f.scene='pause';i.pause=i.confirm=i.trigger=false;page.breather(60)}
+ if(f.scene==='fly'&&i.pause&&!f.result){f.scene='pause';i.pause=i.confirm=i.trigger=i.prev=i.next=i.back=i.plus=i.minus=false;page.breather(60)}
  if(f.scene==='fly'&&!f.xrHold){
  if(!f.result){f.elapsed+=dt
  if(i.cycle){f.weapon=f.weapon==='MSL'?'RKT':'MSL';audio.cue?.('click',f)}
@@ -90,4 +93,5 @@ export function step(rawDt){let dt=Math.min(rawDt,.05);for(let t of having('walk
  if(f.xrHold)f.scene='fly'
  dress(settling())
  draw(f,f.a,f.units)
+ observe(f,i)
 }}
