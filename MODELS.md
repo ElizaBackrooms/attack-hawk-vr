@@ -1,0 +1,14 @@
+# Kestrel Valley • GLB handoff to Muse
+
+Baseline: Muse Quest Sim's v184 test models over v183. Original test assemblies are retained offstage in space 20117, not duplicated on top of live targets. No changes to PS2 default or pilot saves. One replacement per existing render mount. Do not add a display prop into space 1 for a combatant.
+
+## Adding a model
+1. Bake transforms, center X/Z, feet at minimum Y, glTF Y up, +Z nose (Spawn faces −Z). Use one small embedded atlas, no external paths. Export a plain triangulated GLB; check head-on and from the right. Stage and upload only once.
+2. Register the asset with a property file like assetTank.js (literal `export const model='cdn/value.…glb'`, bool schema, local). In hangar.js import its `model` binding and add to `registered`, then replace the empty first argument of the corresponding `slot`. A path alone is NOT sufficient. Do this together. No new YAML or per-frame spawns. Adding another name: keep the list below 31 bit positions and wire its placement in the correct mesh.
+3. `slot(binding, heightMetres, yawDegrees, [dx,dy,dz], [width/height,depth/height])`. The last two are optional. Offsets in host axes, in metres. Size is uniform from model height; give true aspect for footprint fitting. Town and tree height 0 means use actual site height. Test in all lights; check pilot and lock-on views. To roll back a slot, restore its empty string, reload and verify fallback.
+4. Until the model is registered and the device can resolve a positive mesh handle, its old geometry remains. Tank/tankGun and heli/rotor are paired. Empty gun mount keeps the stock turning weapon; supply a **bare hull**, not a second static gun. Clean out bad uploads before release. Test in a new session as well as hot reload.
+
+## Proxies stay authoritative
+- Town: one church (102,−776), 39 other lots; dimensions/LOS from `coast.obstacles`. Town facades face the avenue. Lighthouse, warehouse, camp tower, FOB shed from `coast.solids`. Port containers, camp crates and sparse hero trees remain dressing only. Trees use one in 113 scatter candidates to avoid replacing the entire stereo forest with high-poly art.
+- Radar, fuel, AA, SAM, tank, truck, boat, HQ, hangar and heli reuse live hostile actors. AA/SAM/truck/boat also have dedicated Gun mounts. `ordnance.spec` still controls hit radius, aim height and combat. Keep original turret pivot +2.5 m, movement and firing cues. Do not edit terrain, damage, LOS, launcher state, scores or mission counts to fit art. No collision from GLB triangles.
+- Tank + heli: derived from Muse's test GLBs, split at the bearings; existing tank joint follows the aim clock. The enemy heli is already 1.6×; mount values in host units; its local rotor follows the same scale, disappears with the parent. Friendly arrival Hawk stays untouched. Original church fitted to 21 m, not the larger preview scale. Keep previews offstage.
