@@ -14,6 +14,7 @@ export function init(f,t,scene){let mission=f.mission||1,settings=sanitize(t.pil
  // M3 ammo floor: no preset may launch into Dawn Hammer below the stores
  // its mandatory roster (incl. gauntlet mains) can plausibly need.
  if(mission===3){f.gun=Math.max(f.gun,1000);f.rockets=Math.max(f.rockets,30);f.missiles=Math.max(f.missiles,6);f.flares=Math.max(f.flares,8)}
+ f.loadout=[500,f.gun,f.rockets,f.missiles,f.flares]
  t.at.x=t.at.z=0;t.at.y=scene==='fly'?8.8:2.8;f.alt=scene==='fly'?6:0
 }
 export function launch(f,t){init(f,t,'fly');page.breather(0)

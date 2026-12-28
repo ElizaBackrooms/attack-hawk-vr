@@ -182,7 +182,7 @@ export function fly(dt,f,i){if(!(dt>0)||!isFinite(dt))return;dt=Math.min(dt,.05)
  }
  if(y>=420)f.vy=Math.min(0,f.vy)
  a.x=x;a.z=z;a.y=y;f.alt=Math.max(0,y-base)
- f.vrs=!cut&&f.alt>15&&f.vy<-6&&f.speed<8;if(f.vrs)f.vy-=dt*2.2
- f.pull=f.alt>0&&(f.alt<10&&f.vy< -5||f.speed>10&&surface(f,x+f.vx*1.4,z+f.vz*1.4)+8>y)
+ f.vrs=!cut&&(f.vrs?(f.vy<-4.5&&f.speed<14&&f.alt>8):(f.vy<-7&&f.speed<9&&f.alt>12));if(f.vrs)f.vy-=dt*2.2;if(f.alt>1.2)f.touchVy=f.touchSpeed=undefined
+ f.pull=f.alt>0&&(f.alt<10&&f.vy< -5||f.speed>10&&surface(f,x+f.vx*1.4,z+f.vz*1.4)+8>y+Math.max(0,f.vy)*1.2)
  f.out=x< -550||x>1850||z< -1900||z>500?f.out+dt:0
 }

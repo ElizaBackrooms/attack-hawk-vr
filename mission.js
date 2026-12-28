@@ -24,8 +24,8 @@ function finish(f,t,win,reason){let cfg=missions[f.mission],p=t.pilot,m=f.missio
  audio.cue?.(win?'win':'loss',f);if(win)audio.radio?.('clear',f);page.breather(60)
 }
 function service(f,dt,landed){
- let keys=['hp','gun','rockets','missiles','flares'],caps=f.stock&&f.caps?f.caps:[500,1200,38,8,12]
- if(!landed){f.service=0;f.stock=null;return ''}
+ let keys=['hp','gun','rockets','missiles','flares'],caps=f.stock&&f.caps?f.caps:(f.loadout||[500,1200,38,8,12])
+ if(!landed){f.service=0;f.stock=null;f.serviceCounted=false;return ''}
  if(f.service>=13)return 'SERVICE COMPLETE'
  if(!f.service){if(keys.every((k,j)=>f[k]>=caps[j]))return ''
  // Visit limits: M3 one full service, M1/M2 two. Anti-soft-lock: a
@@ -34,9 +34,9 @@ function service(f,dt,landed){
  let limit=f.mission===3?1:2,empty=!f.gun&&!f.rockets&&!f.missiles
  if(f.visits>=limit&&!empty)return 'SERVICE SPENT'
  if(f.visits>=limit)caps=[f.hp,600,12,2,4]
- f.caps=caps;f.stock=keys.map(k=>f[k]);if(f.mission===3&&f.visits<1)f.visits=1;audio.cue?.('service',f);page.breather(13)}
- f.service=Math.min(13,f.service+dt);for(let j=0;j<keys.length;j++)f[keys[j]]=Math.max(f[keys[j]],Math.floor(f.stock[j]+(caps[j]-f.stock[j])*f.service/13))
- if(f.service>=13){if(f.mission!==3)f.visits++;audio.cue?.('service',f);f.heat=0;f.hot=false}
+ f.caps=caps;f.stock=keys.map(k=>f[k]);f.serviceEmpty=empty;audio.cue?.('service',f);page.breather(13)}
+ f.service=Math.min(13,f.service+dt);if(!f.serviceCounted&&f.service>=2&&!f.serviceEmpty){f.serviceCounted=true;f.visits++}for(let j=0;j<keys.length;j++)f[keys[j]]=Math.max(f[keys[j]],Math.floor(f.stock[j]+(caps[j]-f.stock[j])*f.service/13))
+ if(f.service>=13){audio.cue?.('service',f);f.heat=0;f.hot=false}
  return 'SERVICE  '+Math.round(f.service*100/13)+'%'
 }
 // Optional detours only: stunt rings, rescue hover, scarcity supply.
@@ -60,7 +60,7 @@ function funEvents(dt,f){tickFun(f);if(f.mission>3||f.result)return
   let dx=a.x-ev.x,dz=a.z-ev.z,dy=a.y-ev.y,s=Math.sin(ev.turn),c=Math.cos(ev.turn),radial=Math.hypot(dx*c-dz*s,dy)
   if(Math.abs(dx*s+dz*c)>=4||radial>=(ev.kind==='supply'?22:20))continue
   ev.done=true;destroy(ev.body);audio.cue?.('ring',f)
-  if(ev.kind==='supply'){let caps={gun:1200,rockets:38,missiles:8,flares:12},grant={gun:300,rockets:8,missiles:2,flares:4}
+  if(ev.kind==='supply'){let lo=f.loadout||[500,1200,38,8,12],caps={gun:lo[1],rockets:lo[2],missiles:lo[3],flares:lo[4]},grant={gun:300,rockets:8,missiles:2,flares:4}
    for(let k in grant)f[k]=Math.max(f[k],Math.min(caps[k],f[k]+grant[k])) // never remove extra Gunner/Strike stores on pickup
    award(f,{kind:'supply',label:'SUPPLY',x:ev.x,y:ev.y,z:ev.z,message:'SUPPLY DROP • STORES UP'})}
   else{let center=radial<7,turbo=f.speed>=34
@@ -114,7 +114,7 @@ export function orders(dt,f,t,i){let {a,units,mission:m}=f,d=Math.hypot(a.x,a.z)
  // for targeting, scoring or deciding when a wave should start.
  f.leg=m===1?(f.training?0:f.rtl?3:obj.kind==='boat'?1:2):m===2?(f.rtl?5:obj.convoy?1:obj.kind==='sam'?2:obj.kind==='fuel'?3:4):m===3?(f.rtl?5:obj.kind==='radar'?1:obj.kind==='sam'?2:obj.kind==='hq'||obj.kind==='hangar'?3:4):0
  // Readouts only: the duel and road share the fourth tab, not a target.
- if(m===2&&obj?.convoy)tip=(tip.startsWith('BRIDGE')?'CUT • HIT ': 'LEAD ')+obj.kind.toUpperCase()+(tip.startsWith('BRIDGE')?'':' • '+Math.round(Math.max(0,obj.x-285)+Math.max(0,-650-obj.z))+' M TO TOWN')
+ if(m===2&&obj?.convoy){let path=Math.max(0,obj.x-285)+Math.max(0,-650-obj.z),spd=Math.hypot(obj.vx||0,obj.vz||0);if(spd<2)spd=9.5;tip=tip.startsWith('BRIDGE')?'CUT • HIT '+obj.kind.toUpperCase():'LEAD '+obj.kind.toUpperCase()+' • '+Math.round(path)+' M • ~'+Math.ceil(path/spd)+'S TO TOWN'}
  if(m===2&&!f.rtl&&!obj.convoy&&obj.kind!=='boat'&&(f.wave||f.reliefAt)){
   let boats=live.filter(u=>u.kind==='boat').length
   if(!f.wave)tip='RELIEF IN '+Math.ceil(f.reliefAt-f.elapsed)+' S'

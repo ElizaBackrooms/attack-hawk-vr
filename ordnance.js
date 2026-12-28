@@ -43,7 +43,7 @@ function damage(f,u,p,round){if(u.dead)return;u.d??=dist(f.a,u)
  // Cannon vs armour: tank/HQ shrug it off, rockets/missiles matter.
  if(round&&round.k===0&&!round.enemy)p=Math.max(1,Math.round(p*({5:.3,10:.4,11:.5,3:.6,4:.6,9:.7,0:.8}[u.k]??.95)))
  f.plateHit=round?.k===0&&!round.enemy&&[3,4,5,10,11].includes(u.k)
- u.hp=Math.max(0,u.hp-p);f.hit=f.elapsed+.19;f.struckUnit=u;u.flash=f.hit;contact(f,u,round);if(!(f.elapsed<f.tickAt)){audio.cue('click',f);f.tickAt=f.elapsed+.067}u.seen=f.elapsed+6;u.evade=f.elapsed+2;if(u.range&&u.state!=='alert'){u.state='alert';u.next=Math.min(u.next||f.elapsed,f.elapsed+.35)}for(let v of f.units)if(v!==u&&v.range&&!v.dead&&v.state==='idle'&&dist(u,v)<([3,4,1].includes(v.k)?300:200)){v.state='suspicious';v.next=Math.min(v.next||f.elapsed+9,f.elapsed+.8);v.seen=f.elapsed+5}if(u.hp<u.maxHp*.6&&[5,6,9].includes(u.k)&&!(u.coverUntil>f.elapsed))seekCover(f,u)
+ u.hp=Math.max(0,u.hp-p);f.hit=f.elapsed+.19;f.struckUnit=u;u.flash=f.hit;contact(f,u,round);if(!(f.elapsed<f.tickAt)){audio.cue('click',f);f.tickAt=f.elapsed+.067}u.seen=f.elapsed+6;u.evade=f.elapsed+2;if(u.k!==4&&f.elapsed>(u.flinchAt||0)){u.flinchAt=f.elapsed+1.4;u.suppressUntil=f.elapsed+1.2;if(u.state==='alert')u.next=Math.max(u.next||f.elapsed,f.elapsed+.3)}if(u.range&&u.state!=='alert'){u.state='alert';u.next=Math.min(u.next||f.elapsed,f.elapsed+.35)}for(let v of f.units)if(v!==u&&v.range&&!v.dead&&v.state==='idle'&&dist(u,v)<([3,4,1].includes(v.k)?300:200)){v.state='suspicious';v.next=Math.min(v.next||f.elapsed+9,f.elapsed+.8);v.seen=f.elapsed+5}if(u.hp<u.maxHp*.6&&[5,6,9].includes(u.k)&&!(u.coverUntil>f.elapsed))seekCover(f,u)
  if(u.hp){audio.cue?.('impact',f,u.d);return}
  finish(u);u.dead=true;f.killAt=f.hit=u.flash=f.elapsed+.45;destroy(u.body);if(u.turret)destroy(u.turret);u.turret=null
  u.body=[8,13].includes(u.k)?null:model(7,u.x,u.k===9?-4.4:ground(u.x,u.z),u.z,u.yaw)
@@ -149,7 +149,7 @@ function projectiles(dt,f){let a=f.a,now=f.elapsed;f.incoming.length=0
 function move(dt,f,u){let x=u.x,y=u.y,z=u.z,t=f.elapsed
  if(u.convoy&&f.convoyGo){if(z< -930&&f.units.some(b=>b.kind==='bridge'&&b.dead)&&z> -1010){u.state='alert';return}let spd=(f.units.some(v=>v.convoy&&v.dead)?13.5:9.5)*(u.scatterUntil>t?(u.scatterSpd||1):1);if(u.brakeUntil>t)spd*=.32;let laneGoal=u.scatterUntil>t&&(z<-720||z>=-650)?u.lane||0:0;u.laneNow=(u.laneNow||0)+Math.max(-7*dt,Math.min(7*dt,laneGoal-(u.laneNow||0)));if(z<-650){u.z=Math.min(-650,z+spd*dt);u.x=u.bx+u.laneNow;u.yaw=Math.PI}else{u.x=Math.max(285,x-spd*dt);u.z=-650+u.laneNow;u.yaw=Math.PI/2}}
  else if(!u.k){let axis0=u.axis??(u.axis=Math.atan2(f.a.x-u.bx,f.a.z-u.bz));if(shots.some(o=>o.lock===u))u.evade=t+1.2
- let gx=f.a.x+Math.sin(axis0)*260,gz=f.a.z+Math.cos(axis0)*260;u.bx+=Math.max(-14*dt,Math.min(14*dt,gx-u.bx));u.bz+=Math.max(-14*dt,Math.min(14*dt,gz-u.bz))
+ u.orbitDir??=(u.phase>3.14?1:-1);u.axis+=(u.evade>t?.11:.055)*u.orbitDir*dt;let rr=u.hp<u.maxHp*.4?320:225+35*Math.sin(t*.13),gx=f.a.x+Math.sin(u.axis)*rr,gz=f.a.z+Math.cos(u.axis)*rr;u.bx+=Math.max(-14*dt,Math.min(14*dt,gx-u.bx));u.bz+=Math.max(-14*dt,Math.min(14*dt,gz-u.bz))
  if(u.hp<u.maxHp*.4&&u.d<300){let dx=u.x-f.a.x,dz=u.z-f.a.z,d=hyp(dx,dz)||1;u.bx+=dx/d*dt*16;u.bz+=dz/d*dt*16}u.bx=Math.max(250,Math.min(1600,u.bx));u.bz=Math.max(-1750,Math.min(-450,u.bz));let w=u.evade>t?1.38:.66;u.phase=(u.phase||0)+w*dt;let p=u.phase
  let axis=u.axis??(u.axis=Math.atan2(f.a.x-u.bx,f.a.z-u.bz)),c=Math.cos(axis),s=Math.sin(axis),side=Math.sin(p)*55,depth=Math.sin(p*2)*18
  u.x=u.bx+c*side+s*depth;u.z=u.bz-s*side+c*depth;u.y=Math.max(ground(u.x,u.z)+29,u.base+u.h+13*Math.sin(p*1.5));u.yaw=u.angle;u.body.rotation.z=Math.cos(p)*w*.21}
@@ -176,7 +176,7 @@ function think(dt,f,u){let a=f.a,t=f.elapsed,sam=u.k===4,diff=f.settings.difficu
  if(!f.active||f.mission===4||!u.range||sam&&f.samDisabled)return
  if(u.d>u.range){u.charge=Math.max(0,(u.charge||0)-dt*.5);u.can=false;if(t>u.seen&&u.state!=='idle'){u.state=u.state==='alert'?'suspicious':'idle';u.seen=t+4;u.alerted=false}return}
  if(t>=u.sense){u.sense=t+.15+rand()*.1;u.can=visible(u,a)
- if(u.can){if(u.state==='idle'){u.state='suspicious';u.next=t+[2.6,1.8,1][diff]}
+ if(u.can){if(u.state==='idle'){u.state='suspicious';u.next=t+[2.6,1.8,1][diff]*(sam?1:(.65+.85*Math.min(1,u.d/(u.range||1)))*(f.alt<25&&f.speed>25?1.35:1))}
  if(t>=u.next&&u.state==='suspicious')for(let v of f.units)if(v.state==='idle'&&dist(u,v)<200){v.state='suspicious';v.next=t+.8}
  u.seen=t+5}else if(t>u.seen)u.state='idle'}
  if(!u.can){u.charge=Math.max(0,(u.charge||0)-dt*.5);return}
@@ -184,7 +184,7 @@ function think(dt,f,u){let a=f.a,t=f.elapsed,sam=u.k===4,diff=f.settings.difficu
  if(t<u.next||Math.abs(da)>.21)return
  u.state=u.evade>t?'evasive':'alert'
  if(sam){for(let v of f.units)if(v.k===3&&!v.dead&&dist(u,v)<420&&v.state==='idle'){v.state='suspicious';v.next=Math.min(v.next||t+9,t+.5);v.seen=t+5}u.charge+=dt/[3,2.3,1.65][diff];f.samLock=Math.max(f.samLock,Math.min(1,u.charge));if(u.charge<1)return;u.charge=0;audio.hostile(f,u)}
- let tank=u.k===5,spd=hyp(f.vx||0,f.vz||0,(f.vy||0)*.6),spread=(1+Math.min(1.1,spd/28))*[.029,.019,.012][diff]*u.d*(tank?.8:1),err=()=>spread*(rand()*2-1),lead=u.d/(tank?91:245)*(.82+.24*rand())
+ let tank=u.k===5,spd=hyp(f.vx||0,f.vz||0,(f.vy||0)*.6),spread=(1+Math.min(1.1,spd/28))*[.029,.019,.012][diff]*u.d*(tank?.8:1)*(t<(u.suppressUntil||0)?1.6:1),err=()=>spread*(rand()*2-1),lead=u.d/(tank?91:245)*(.82+.24*rand())
  if(tank){f.tankUntil=t+.65;audio.hostile(f,u)}
  else if(!sam&&t>=(u.sndAt||0)){u.sndAt=t+.34;audio.hostile(f,u)}
  u.sentAt=t
@@ -221,9 +221,10 @@ export function combat(dt,f,i){if(!f.units||dt<=0)return
  let rank=u.off+u.d*.00004-(hold&&u===f.target?.065:0)-(u===f.objective?.045:0)+(u.k===12?.1:0)
  if(rank<best&&u.off<(hold?(f.preset===2?.46:.42):.21)){
  if(t<(u.visAt||0)?u.vis:(u.visAt=t+.12,u.vis=visible(u,a))){focus=u;best=rank}else if(hold&&u.main)f.blocked=t+.25}}
- if(f.target!==focus){f.lock=0;f.tone=false}f.target=focus
- f.lock=hold&&focus&&focus.d>=80&&focus.d<=650?Math.min(1,f.lock+dt/(0.75+focus.d/900)):0
- f.ccip=null;if(f.weapon==='RKT')for(let s=10;s<800;s+=8){let px=a.x+dx*s,py=a.y+dy*s,pz=a.z+dz*s;if(py<=ground(px,pz)){f.ccip={x:px,y:ground(px,pz),z:pz};break}}
+ f.target=focus;let lockValid=hold&&focus&&focus.d>=80&&focus.d<=650
+ if(lockValid&&focus!==f.lockTarget){f.lock=Math.min(f.lock,.35);f.lockTarget=focus}
+ f.lock=lockValid?Math.min(1,f.lock+dt/(0.75+focus.d/900)):Math.max(0,f.lock-dt*1.8);if(!f.lock){f.lockTarget=null;f.tone=false}
+ f.ccip=null;if(f.weapon==='RKT'){let prev={x:a.x,y:a.y,z:a.z};for(let s=10;s<800;s+=8){let p={x:a.x+dx*s,y:a.y+dy*s,z:a.z+dz*s};if(building(prev,p)||p.y<=ground(p.x,p.z)){f.ccip={x:p.x,y:Math.max(p.y,ground(p.x,p.z)),z:p.z};break}prev=p}}
  if(f.lock>=1&&!f.tone){f.tone=true;f.readyAt=t+.13}else if(f.lock<1)f.tone=false
  if(f.hp>0){let gun=i.fire&&!i.ord&&f.gun>0&&!f.hot
  if(gun&&t>=(f.cannonAt||0)-.00001){f.cannonAt=Math.max(t-.03,f.cannonAt||0)+.1;f.gun--;launch(0);for(let u of f.units)if(!u.dead&&u.range&&u.state==='idle'&&u.d<260){u.state='suspicious';u.next=Math.min(u.next||t+9,t+.9);u.seen=t+4}}
