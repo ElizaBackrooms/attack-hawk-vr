@@ -17,6 +17,8 @@ fn vertex(v:VertexInput,k:Thing)->VertexOutput{
  return VertexOutput(camera.at+80.*(camera.forward+camera.right*q.x+camera.up*q.y),uv);
 }
 fn overlay(c:VertexOutput)->vec4f{let hud=flightGlass(c.uv);
+ // Resist bilinear washout on the combiner without darkening the valley.
+ if(hawkScope.y>.5){hud.a=mix(hud.a,smoothstep(.065,.895,hud.a),.55);}
 let scopeD=length((c.uv-.5)*vec2f(960.,768.));
 if(hawkScope.x>.5 && scopeD<119.){
  let p=vec2f(c.pixel.xy)/camera.resolution;
@@ -55,7 +57,7 @@ const kick=Math.max(incomingKick,recoil*[.35,.7,1][k])
 if(f.cabin){
  let light=k?recoil*.67:Math.max(0,Math.min(1,((f.muzzle||0)-T)/.068))
  let flex=me.reduceMotion||f.vr?0:stroke*[.0019,.0033,.004][k]*(quiet?.32:1)
- f.cabin.flash={light:light*(me.reduceFlashing?.12:f.vr?.49:.89),kick:vrSafeKick(f,incomingKick,T)-flex,hurt:incomingKick}
+ f.cabin.flash={flood:f.floodIntensity||0,light:light*(me.reduceFlashing?.12:f.vr?.49:.89),kick:vrSafeKick(f,incomingKick,T)-flex,hurt:incomingKick}
 }
 let zoom=(scene==='fly'&&f.optics)?1:0;let hidden=scene&&scene!=='fly'?1:0;if(zoomFlag[0]!==zoom||zoomFlag[1]!==Number(!!f.vr)||zoomFlag[2]!==hidden){zoomFlag[2]=hidden;zoomFlag[0]=zoom;zoomFlag[1]=Number(!!f.vr);gpu.writeBuffer(zoomFlag)}
 // The whole HUD quad collapses in menus. No blank 3 MB uploads on page turns.

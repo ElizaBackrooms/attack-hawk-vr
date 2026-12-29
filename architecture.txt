@@ -1,30 +1,30 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 273,
-  "updatedAt": "2026-12-28T03:00:15.274Z",
-  "summary": "Attack Hawk VR is a solo seated gunship campaign and free-flight game over Kestrel Valley, with cockpit screens, authored missions, combat and optional stunt scoring. world.yml runs sky, sound, arrival, then follow; hangar.js streams registered GLB replacements into existing terrain and enemy silhouettes.",
+  "basedOnSpecVersion": 317,
+  "updatedAt": "2026-12-29T05:19:30.368Z",
+  "summary": "Attack Hawk VR is a solo seated gunship campaign and free-flight game over Kestrel Valley, with cockpit displays, authored missions, combat and optional stunt scoring. world.yml runs sky, sound, arrival, then follow; follow coordinates flight, XR controls, cockpit displays and builder-only session observations.",
   "scriptPaths": [],
   "places": [
     "space 1 - Kestrel Valley; world.config.yaml names FOB Kestrel, East/Dam aprons, Port, Town, Red bridge, Fuel depot and Camp Viper; range.yml starts coast, while valley.js/airfield.js and pack.yml provide land and static set dressing.",
     "space 20117 - offstage model preview/references in meshy.yml and pack.yml; three meshchurch/meshtank/meshheli preview things, including the bridge-truss reference, are separate from live space 1 placement."
   ],
   "kit": [
-    "Interface - console.js menu() paints 672×920 OffscreenCanvas in mint #92f7c6, gold #ffc465, ink #0b191a, paper #f5f0d3; terminal.js supplies pixel buffers, pad.js handles controls, laser.js traces menu pointers.",
-    "Screens - console.js: title, roster, brief, loadout, calibration, settings, credits, help, dry-run lesson, pause/debrief; flightlog.js patch/chain breakdown; panel.js hawkDash; instruments.js flightGlass/HUD; terminal.js ops screen and flyby strip.",
+    "Interface - console.js menu() paints 672×920 OffscreenCanvas in mint #92f7c6, gold #ffc465, ink #0b191a, paper #f5f0d3; terminal.js supplies pixel buffers, pad.js handles controls, laser.js menu pointers.",
+    "Screens - console.js title, roster, brief, loadout, calibration, Analog/Grab settings, credits, help/lesson, pause/main menu/debrief; panel.js hawkDash with target/flight/systems MFD; instruments.js flightGlass/HUD; quadrant.js cabin switch bank.",
     "Mods - none listed; no mods/<name> folders or mod catalogs in this world.",
-    "Characters/models - 58 asset*.js near GLB props and 37 farasset*.js variants; pack.yml places static props, hangar.js registers slots and valley.js/airfield.js fit them; hostile.js models missions, hawk.js the friendly craft.",
+    "Characters/models - 58 asset*.js near GLB props, 37 farasset*.js variants; pack.yml places props, hangar.js registers slots, valley.js/airfield.js fit them, hostile.js models enemies and hawk.js the friendly craft.",
     "Pictures - no cdn/sprite catalog; flyby.js paints two 162×61 pixel-art cels, console.js/panel.js/instruments.js draw canvases; world.config.yaml cover is an external Bauhaus geometric poster URL.",
-    "Sounds - sound/mix.js catalogs engine, rotor, weapons, alarms, radio, music and UI cues; example cdn/value.52fa72de93948d90ee88efa8f7480a76980df9b40303289e672cec523fb033ca.mp3 (front cue).",
-    "Effects/materials - flare.js projectile/trail/blast quads with a bright rolling blast ring, seafoam.js wake, wash.js rotor wash, flash.js cabin flash; coast.js/valley.js terrain and land/ground.js meadow shading.",
-    "Repeated play parts - ordnance.js/salvo.js make weapons, impacts and blasts; mission.js creates gates, targets, service and objectives; award.js tracks optional chains/styles/rescues/supply; regatta.js balloons, patches.js five embroidered patches."
+    "Sounds - sound/mix.js catalogs engine, rotor, weapons, alarms, radio, music and UI cues; e.g. cdn/value.52fa72de93948d90ee88efa8f7480a76980df9b40303289e672cec523fb033ca.mp3.",
+    "Effects/materials - flare.js projectiles/trails/blasts, seafoam.js wake, wash.js rotor wash, flash.js cabin flash; cabin.js adds baked enamel cockpit panels and flood-lamp illumination, quadrant.js is the lit switch bank; coast.js/land/ground.js terrain.",
+    "Repeated play parts - ordnance.js/salvo.js weapons, impacts and blasts; mission.js gates, targets, service and objectives; award.js optional chains/styles/rescues/supply; regatta.js balloons, patches.js five embroidered patches; quadrant.js eight cockpit switches."
   ],
   "roots": [
-    "world.yml - tool order: lib/sky, lib/sound, arrival, follow; follow.js is the player/flight loop coordinating controls, dynamics, mission, combat, UI and performance.",
-    "you.yml - per-player walk/pilot/record/verdict starts at [1,0,2.8,0]; walk.js declares keyboard/control starts; pilot.js stores progression and preferences.",
+    "world.yml - tool order: lib/sky, lib/sound, arrival, follow; follow.js is the player/flight loop coordinating controls, dynamics, mission, combat, UI, XR handling and performance.",
+    "you.yml - per-player walk/gyro/pilot/record/verdict starts at [1,0,2.8,0]; walk.js declares keyboard/control starts; pilot.js stores progression and preferences.",
     "range.yml - space 1 coast data anchor; coast.js owns floor(), obstacles and solids; valley.js/airfield.js draw Kestrel, land/ground.js shades terrain, timber.js scatters groves.",
     "world.config.yaml - Attack Hawk VR metadata, achievements and eight named level places; trophies/*.json supplies trophy display data.",
     "pack.yml and meshy.yml - static passable model-dressing blocks and offstage model previews; sortie.js/mission.js spawn and reset live mission bodies.",
-    "frame/frame.js - rendering passes; budget.js sceneSize() and follow.js tune scene rendering against live load/detail."
+    "frame/frame.js - rendering passes; budget.js sceneSize() and follow.js tune scene rendering against live load/detail; recorder.js observes builder-room sessions."
   ],
   "shared": [
     "operations.js - mission briefs/routes, presets, grades and medals shared by console.js, sortie.js and mission.js.",
@@ -33,32 +33,32 @@
     "sound/mix.js - cue, radio, loop, alarm and group-volume handling; follow.js, mission.js, ordnance.js, sortie.js and console.js reuse it.",
     "dispatch.js - points(), clearLeg() and assess() share combat-log/rank calculations between mission.js and ordnance.js.",
     "salvo.js - projectile/explosion makers and lifetimes; ordnance.js uses these with coast.js collisions, look.js lighting and budget.js detail.",
-    "touch.js - XR controller readings/transforms/rig; pad.js consumes controllers, laser.js uses cockpit transforms, follow.js enforces controller pause guard.",
+    "touch.js/gyro.js - XR controller poses, transforms and seated-hand controls; pad.js consumes controllers, intercom.js aims free fingers at switches, laser.js uses cockpit transforms.",
     "budget.js - load, sceneSize() and budget(); follow.js, frame/frame.js, timber.js and salvo.js scale rendering, grove and effects."
   ],
   "ownership": [
-    "walk.js - player input fields stick, up/down/left/right, fire/ord/lock/cycle/flare, pause/brake/hover/center/optics/recover, confirm/back/prev/next/minus/plus; starts bind keys and mouse.",
-    "pilot.js - per-player trained/unlocked, best[3], grades[3], medals[3], rings, difficulty, comfort, music/effects/voice, preset, invert and graphics preferences.",
+    "walk.js - player input fields stick, gear/radio/flood/pageMfd and up/down/left/right/fire/ord/lock/cycle/flare/pause/brake/hover/center/optics/recover/confirm/back/prev/next/minus/plus; starts bind keys and mouse.",
+    "pilot.js - per-player grab (Analog/Grab mode), trained/unlocked, best[3], grades[3], medals[3], rings, difficulty, comfort, music/effects/voice and graphics preferences.",
     "record.js - per-player won/lost/river/viper/gates/ace milestones; consumes verdict.js and emits award.js milestone things.",
-    "follow.js - owns local flight object f, writes player's at/rotation and coordinates camera, mission, cockpit, controller state and HUD.",
+    "gyro.js - local seated-hand control fields and steering/wrist/settle/liftReach/slack shaping; controlsInSeat() computes f.handLift, handYaw, wristX/Y, grabL/R and free hand poses from XR input.",
+    "intercom.js - switchesInSeat() writes f.flood/floodIntensity, gearUp/extension/gearLock, radioOff/mfd, local hand pose and input actions; spawns quadrant switch bank and fingertip beam.",
+    "follow.js - owns local flight object f, writes player's at/rotation and coordinates camera, mission, cockpit, controller state, gyro/intercom controls and HUD.",
     "mission.js - mission objectives, score, penalties, medals, win/loss and verdict; dispatch.js assesses events, record.js persists milestones.",
-    "ordnance.js - combat simulation and damage; spawns/destroys flare.js pieces via salvo.js; hostile.js/hawk.js draw bodies; award.js optional score remains distinct from rank score.",
-    "console.js owns menu scene/selection and touch boxes; terminal.js owns screen/strip buffers, panel.js hawkDash, instruments.js flightGlass/scope buffer; flightlog.js draws patch and chain breakdown.",
-    "signals.js spawns telltale things with glass=f.glass and updates marker fields; telltale.js draws local hostile markers and reads glass for scope masking."
+    "panel.js/cabin.js/grips.js/sleeve.js - dash canvas and MFD, cockpit tub, lever/grip meshes and posed arm/sleeve forms; clasp.js and handMount.js hold local visual grip/attachment state."
   ],
   "flows": [
     "you.yml walk → walk.js starts/fields → follow.js controls() via pad.js: keyboard, pointer, pad and XR steer/fire; console.js consumes menu actions.",
-    "you.yml pilot → follow.js and console.js: per-player mission selection, settings, sound, comfort, records and progress.",
+    "you.yml pilot → follow.js and console.js: per-player mission selection, Analog/Grab setting, preferences, sound, comfort, records and progress.",
+    "you.yml gyro → gyro.js controlsInSeat() → follow.js flight control; touch.js supplies XR hand poses, gyro.js mounts local hand proxies, sleeve.js poses arms and grips.js draws glove/levers.",
     "follow.js step() → dynamics.js fly() → player at/rotation and f → mission.js orders() and ordnance.js combat() read flight/control state.",
     "sortie.js init()/launch() → operations.js roster and coast.js placement → live units/gates and reset state; ordnance.js reads units and reports combat results.",
     "mission.js orders()/finish() → dispatch.js assess()/points() and verdict.js → record.js persists milestones; award.js emits trophies and optional-event score.",
     "ordnance.js → salvo.js piece()/impact()/blast() → flare.js draws local shots/trails/blasts; damage updates hostile.js; moving boats write seafoam wake state.",
-    "hangar.js streams registered cdn GLBs → local sites/mount masks → valley.js/airfield.js fit props and hostile.js fitted enemies; old procedural meshes remain fallback; paired tank/tankGun and heli/rotor switch together.",
+    "hangar.js streams registered cdn GLBs → local sites/mount masks → valley.js/airfield.js fit props and hostile.js fitted enemies; procedural fallback and collision/LOS proxies remain.",
     "arrival.js → wing.yml hawk and wash.js effects; hawk.js draws friendly craft, wash.js rotor wash expires locally.",
-    "follow.js f → console.js menu(), panel.js desk() and instruments.js draw() → terminal.js screen/cockpit textures; console.js uses flyby.js title art and laser.js pointer.",
-    "mission.js optional rings/rescue/supply and combat events → award.js f.fun ledger/popups → console.js, instruments.js and radio cues present fun score; campaign rank still uses base score.",
-    "sound/mix.js cues/radio/loops → follow.js, mission.js, ordnance.js, sortie.js and console.js; pilot.js settings control music/effects/voice groups.",
-    "signals.js gives telltale.glass=f.glass → telltale.js computes the eye ray and masks scope markers against cockpit glass; instruments.js reserves room for labels and score popups."
+    "follow.js f → console.js menu(), panel.js desk() and instruments.js draw() → terminal.js screen/cockpit textures; panel.js draws target/flight/systems MFD, console.js uses flyby.js title art and laser.js pointer.",
+    "follow.js → recorder.js observe() → local recorder/timeline and console output, only when me.builds and room.build; it records diagnostics, not player saves or game state.",
+    "follow.js controlsInSeat() → intercom.js switchesInSeat() → quadrant.js paintKeys() GPU state and panel.js MFD; XR fingertip/ray presses emit gear, lights, radio, MFD and flight-switch actions, while triggers on grabbed hands remain weapon inputs."
   ],
   "behaviorFamilies": [
     "hostile.js type u8 chooses enemy actor/model; sortie.js mission manifests vary kind, position, health, name and mandatory status; hangar.js slots replace appearance only, preserving collision/LOS/combat proxies.",
@@ -68,16 +68,16 @@
     "geometry/scatter.js and timber.js vary meadow plants/groves by terrain position, spacing, crown/rise/seed and live detail budget.",
     "course.js/mission.js vary gates and range targets by placement/progress; operations.js varies campaign rosters and objectives by mission.",
     "regatta.js balloons vary cloth pattern/colors and fleet placement; kitegate.js draws segmented enamel gates; award.js chains/style tags vary optional-event score without affecting rank.",
-    "seafoam.js schema f32 controls local boat-wake surface; ordnance.js writes it from boat speed, changing shader pattern/length."
+    "gyro.js varies XR hand-relative cyclic/collective handling by saved ranges and grip state; quadrant.js keys/states and intercom.js vary eight switch labels, state, light, press travel and fingertip aim."
   ],
   "probableOrphans": [],
   "migrationNotes": [
     "world.yml tool order is lib/sky, lib/sound, arrival, follow; keep follow after sound/sky and arrival setup.",
     "Flight/level coordinates are in space 1; coast.js floor()/obstacles/solids are shared across flight bounds, landing, collision and mission placement.",
-    "you.yml per-player pilot progress/preferences and walk inputs survive room resets; do not move those fields into shared mission state.",
-    "hangar.js GLBs replace drawing only; preserve original procedural fallback, collision/LOS proxies and paired tank/tankGun and heli/rotor registration.",
-    "mission.js owns objective/result/score decisions; ordnance.js owns combat simulation; dispatch.js shares assessment, sortie.js owns launch/reset/rosters.",
-    "award.js f.fun optional score is separate from ranked f.score; preserve that split. signals.js passes f.glass as telltale.glass, which telltale.js reads to mask scoped markers."
+    "you.yml per-player pilot progress/preferences and walk/gyro input settings survive room resets; pilot.grab selects Analog or Grab, and old saves default to Analog.",
+    "Grab mode is VR-only and uses touch.js delivered hand poses plus local mount/arm/grip visuals; free hand poses feed intercom.js; keep controller delivery separate from visible cockpit glove meshes.",
+    "intercom.js intercepts fire/ord trigger inputs for free-hand cockpit switching; a held trigger must release after re-grab before it can fire, and bank is present only during active VR flight.",
+    "hangar.js GLBs replace drawing only; preserve procedural fallback, collision/LOS proxies and paired tank/tankGun and heli/rotor registration; recorder.js diagnostics stay local to builder rooms."
   ],
-  "basedOnManifest": "3def5c2de5344abf903d7ecc6d7a8ea94fae57eb2103a7026991b4a45963f98b"
+  "basedOnManifest": "a85e078bfd69260781af1b7def7257f3b8cbf0b609f46895e1e70aa23e2c16ff"
 }

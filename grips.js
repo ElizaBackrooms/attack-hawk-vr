@@ -3,18 +3,27 @@ export {attributes} from 'lib/mesh'
 export const schema='u8',local=true,shader=material({}, {},0,{vertex:`
  if(grips(k)>3.5){
    let d=clasp(k);let p=c.local;let side=select(1.,-1.,grips(k)<4.5);
-   let curl=(1.-smoothstep(-.036,.036,side*p.x))*(1.-smoothstep(.006,.038,p.z));
-   let thumb=(1.-smoothstep(-.032,.028,p.x*side))*smoothstep(.006,.025,p.z)*smoothstep(.0,.025,p.y);
-   // The open hand rests alongside the lever. Extend fingertips forward
-   // and raise the thumb as the palm clears the rubber handle.
-   let shift=vec3f(side*(.052*curl+.043*thumb),.014*thumb,-.086*curl+.018*thumb);
-   // Fingers close in sequence, thumb seats last against the guard.
-   let digit=smoothstep(-.041,.04,p.y);
-   let arc=d*(1.-d);
-   let reach=d+arc*(.58-.98*digit+.54*thumb);
-   c.at+=rotate(shift*reach+vec3f(-side*.024*arc*curl,.008*arc,-.024*arc*curl),k);
+   // Each sewn finger ring carries its exact extended position in UV.
+   // An intermediate arc clears the shaft; fingertips curl in sequence.
+   if(v.uv.x>1.5){
+    let finger=clamp((.04-p.y)*12.,0.,1.);
+    let t=d+d*(1.-d)*(.57-.98*finger);
+    let out=vec2f(v.uv.x-2.,v.uv.y);
+    let bow=clamp((.038-p.x*side)*17.,0.,1.)*t*(1.-t);
+    let shift=(out-p.xz)*t+vec2f(-side*.054,-.080)*bow;
+    c.at+=rotate(vec3f(shift.x,0.,shift.y),k);
+   }else if(p.z>.01 && p.y>.008){
+    let thumb=(1.-smoothstep(-.026,.02,p.x*side))*smoothstep(.008,.025,p.y);
+    c.at+=rotate(vec3f(.02*side,.02,.012)*d*thumb,k);
+   }
  }
  `,fragment:`s.roughness=.56;s.metalness=.21;s.emissive+=s.color*.53;
+ if(grips(c.thing)>3.5){
+  s.roughness=.82;s.metalness=.01;
+  let local=c.local;let grain=hash(u32(i32(local.z*830.)),u32(i32((local.y+.16*local.x)*924.))).x;
+  s.color*=.9+.19*grain;
+  s.emissive+=s.color*vec3f(.11,.085,.071);
+ }
  let span=distance(camera.at,c.at);
  if(span<3.0*camera.detail){
    let coat=coatMap(c.local,0.54,0.,1.-smoothstep(3.0*.28,3.0,span/camera.detail));
@@ -62,12 +71,25 @@ return}
 // Back of the hand and the taper into the cuff.
 tube(leather,[[.051,-.039,.098],[.041,-.026,.059],[.032,-.007,.024],[.026,-.004,-.01]],[.041,.046,.043,.039])
 pad(hide,.044,-.006,.027,.021,.048,.031)
+// Closed and open phalanges share rings. No skinning other parts of the
+// palm accidentally, even where the little finger meets the cuff.
 for(let j=0;j<4;j++){
- let y=.034-j*.024,a=j===3?.004:0
- tube(edge,[[.043,y,.01],[.035,y,-.026],[.006,y,-.039],[-.024,y,-.029],[-.034,y,-.007]],[.015,.014,.014,.013,.012-a*.5])
- tube(hide,[[.045,y+.001,.007],[.036,y,-.028],[.008,y,-.04],[-.021,y,-.031],[-.036,y,-.009],[-.031,y,.008-a]],[.013,.013,.012,.011,.011,.009])
- pad(knuckle,.042,y,-.017,.011,.009,.013);pad(knuckle,-.032,y,-.022,.008,.009,.01)
- pad(seam,-.042,y,-.009,.001,.006,.002)
+ const y=.034-j*.024,scale=[1,1.01,.966,.865][j],index=j===0
+ let closed=[[.045,.02],[.041,.003],[.037,-.017],[.029,-.029],[.019,-.035],[.011,-.038],[0,-.039],[-.011,-.036],[-.021,-.032],[-.029,-.022],[-.034,-.013],[-.035,-.004],[-.033,.003],[-.031,.008],[-.03,.01]]
+ const free=index?[[.045,.02],[.043,.003],[.041,-.015],[.039,-.028],[.037,-.04],[.035,-.05],[.033,-.061],[.031,-.072],[.029,-.082],[.028,-.092],[.027,-.1],[.026,-.108],[.025,-.115],[.024,-.12],[.024,-.123]]:[[.045,.02],[.043,.003],[.041,-.015],[.037,-.028],[.032,-.037],[.026,-.044],[.019,-.051],[.011,-.055],[.002,-.057],[-.007,-.056],[-.015,-.053],[-.022,-.048],[-.027,-.041],[-.029,-.037],[-.029,-.034]]
+ function pt(list,k,t){
+  const [x,z]=list[k],a=list[Math.max(0,k-1)],b=list[Math.min(k+1,14)],r=[.014,.014,.013,.013,.012,.011,.012,.012,.011,.01,.011,.011,.009,.006,.0004][k]*scale
+  const heading=Math.atan2(b[1]-a[1],b[0]-a[0]);let h=Math.cos(t)*r
+  return [side*(x-Math.sin(heading)*h),y+r*.91*Math.sin(t),z+Math.cos(heading)*h]
+ }
+ function v(k,t){const p=pt(closed,k,t),q=pt(free,k,t);return [...p,2+q[0],q[2]]}
+ g.smooth(.86)
+ for(let k=0;k<14;k++)for(let n=0;n<8;n++){
+  let a=n*Math.PI/4,b=(n+1)*Math.PI/4
+  const seam=k===5||k===9,pad=n===0||n===7
+  g.color(seam?'#463122':n>1&&n<6?'#342f24':pad?(k<5?'#ac8757':'#916742'):'#795537').quad(v(k,a),v(k,b),v(k+1,b),v(k+1,a))
+ }
+ g.flat();pad(knuckle,.052,y,-.001,.007,.009,.014)
 }
 // Thumb's last segment crosses the grip in front of the curled index.
 tube(leather,[[.043,-.01,.049],[.013,.009,.052],[-.02,.018,.045],[-.029,.036,.026]],[.024,.021,.018,.015])

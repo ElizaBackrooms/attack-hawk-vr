@@ -41,7 +41,7 @@ export function chatter(f,dt){
  if(roster!==f.units){
   stop(f);roster=f.units;frontIndex=f.gustIndex||0;coffee=false;seen=kills=0;next=5;pending=-1
  }
- if(f.scene!=='fly'||f.result||f.xrHold){stop(f);return}
+ if(f.scene!=='fly'||f.result||f.xrHold||f.radioOff){stop(f);return}
  if(!dt)return
  let busy=!clearAir()||f.warning||f.incoming?.length||f.samLock>.15||f.lock>0||f.hot||f.hp<100||f.pull||f.out||f.hurt>t||f.subtitle&&f.subtitle!==caption
  if(busy)next=Math.max(next,t+.82)

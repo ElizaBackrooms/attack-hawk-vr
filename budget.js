@@ -71,7 +71,9 @@ export function budget(f,head){
   // Quest headsets read soft below native: hold full res unless the
   // engine detail signal or a slow GPU proves overload. Combat alone
   // no longer cuts resolution.
-  target=detail<.55?2:detail<.75?1:0;if(slow&&fighting)target=Math.max(target,2)}
+  // Detail already scales the display. Avoid double reduction and
+  // stereo target reallocations when firing. Shed cosmetic density first.
+  target=0}
  else if(slow&&f.scene==='fly'&&(busy||fighting))target=Math.max(target,1)
  // Avoid reallocating both render targets for an isolated dip. Keep
  // immediate cuts for stereo entry, known combat load or a severe drop.
@@ -91,9 +93,9 @@ export function budget(f,head){
   if(step===target||detail<[0,.985,.83,.61][step])recover=0
   else if((recover+=delta)>3){recover=0;step--}
  }
- load.vr=vr;load.scale=tiers[step]
+ load.vr=vr;load.scale=vr?1:tiers[step]
  if(!settling()||f.scene==='fly')cullPack(f,t,head)
- let fx=Math.max(.35,Math.min(1,detail*detail)*(vr?.8:1)*load.scale)
+ let fx=Math.max(.35,Math.min(1,detail*detail)*(vr?(slow||detail<.9?.56:.8):1)*load.scale)
  // Cap immediately on overload. Let optional smoke density ease back in.
  load.fx=vr!==lastVR||reset?fx:Math.min(fx,load.fx+delta*.36)
  lastVR=vr

@@ -1,7 +1,8 @@
 // Compare the actual paint commands, including animation, labels, transforms
 // and compositing. No readback, no hash collisions, no time-based guesses.
-export function ink(sheet){
+export function ink(sheet,scale=1){
  const ctx=sheet.getContext('2d'),history=[]
+ if(scale!==1)ctx.setTransform(scale,0,0,scale,0,0)
  let cursor=0,dirty=true
  function note(value){if(history[cursor]!==value){history[cursor]=value;dirty=true}cursor++}
  const g={commit(){

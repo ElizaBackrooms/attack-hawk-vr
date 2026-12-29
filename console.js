@@ -64,7 +64,7 @@ function render(f,rows,foil,hover){let s=f.scene,p=f.settings,m=f.mission,cfg=mi
   text(p.grab?'Left: lift or slide to turn.':'Left: lift and turn.',18,247,14,paper)
   text(p.grab?'Right: push, pull or slide.':'Right: forward, back and slide.',18,266,14,paper)
   text('Hold left stick click for menu.',18,285,14,mint)
-  text(p.grab?'Green = held. Release to slow.':m===1&&!p.trained?'Hover 30 s at 16–28 m.':'Release sticks to hold position.',18,311,14,mint)
+  text(p.grab?'Grip to fire. Free hand: tap panel.':m===1&&!p.trained?'Hover 30 s at 16–28 m.':'Release sticks to hold position.',18,311,14,mint)
  }else if(s==='center')notes(['Face straight ahead and sit upright.','Quest: tap Enter VR top-right first.','Choose CENTRE AND LAUNCH to start.','',m===1?'Lift to 16–28 m. Hold still 30 s.':'Release both sticks for stable hover.',m===1?'Fly out to skip. You can recentre':'You can recentre',pointer.touch?'by tapping ZERO.':'by pressing T.'])
  if(s==='pause'){
   text(cfg.name.toUpperCase(),18,81,13,mint);text(clock(f.elapsed)+(m===4?'':' / '+clock(cfg.par)),318,81,13,gold,'right')

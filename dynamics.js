@@ -180,7 +180,7 @@ export function fly(dt,f,i){if(!(dt>0)||!isFinite(dt))return;dt=Math.min(dt,.05)
  director(dt,f,slow,braking,cut)
  // Landing precision: skids settle — horizontal drift bleeds off fast
  // in the last 2 m when collective is low, so pads are stickable.
- if(!cut&&f.alt<2&&lift<.3){let settle=ease(3.2,dt);f.vx*=(1-settle*.55);f.vz*=(1-settle*.55)}
+ if(!cut&&f.alt<2&&lift<.3){let settle=ease(3.2*(.38+.62*(f.extension??1)),dt);f.vx*=(1-settle*.55);f.vz*=(1-settle*.55)}
  f.speed=Math.hypot(f.vx,f.vz)
  let x=a.x+f.vx*dt,z=a.z+f.vz*dt,y=Math.min(420,a.y+f.vy*dt),base=surface(f,x,z)+2.8
  // Terrain catches the skids; a fast collision costs hull and arrests horizontal travel.

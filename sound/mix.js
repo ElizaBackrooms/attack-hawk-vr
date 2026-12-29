@@ -142,6 +142,7 @@ function enqueue(key,front=false,captionAge=0){
 }
 export function radio(key,f){
  check(f)
+ if(f.radioOff&&rank(key)<3)return false
  if(!lines[key]||spoken===key||queue.some(q=>q.key===key))return false
  if(banterKeys.has(key)&&(f.settings?.hideRadio||spoken||queue.length||band||alarm||f.incoming?.length||f.samLock>.15||f.hp<250||f.result))return false
  if(key==='sam'&&f.elapsed<radioWait)return false
@@ -150,6 +151,7 @@ export function radio(key,f){
  enqueue(key);return true
 }
 function stillCurrent(key,f){
+ if(f.radioOff&&rank(key)<3)return false
  if(f.result)return key==='clear'&&f.win
  if(key==='sam')return f.hp>0&&lastDanger
  if(key==='damaged')return f.hp<100&&f.hp>0

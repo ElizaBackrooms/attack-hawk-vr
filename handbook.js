@@ -5,7 +5,8 @@ export const guide=[['TOUCH',[
 'GUN fires. SWAP changes RKT or MSL.',
 'Hold LOCK to track, MSL to launch.',
 'FLR: flare when a missile is inbound.',
-'ZERO levels aim. OPS → Main menu.']],['QUEST TOUCH',[
+'ZERO levels aim. OPS → Main menu.',
+'CAB: gear, lights, radio, MFD.']],['QUEST TOUCH',[
 'Analog: L lift + turn, R fly.',
 'Grab: squeeze. Green = held.',
 'L lift + turn. R push, pull, slide.',
@@ -19,14 +20,15 @@ export const guide=[['TOUCH',[
 'Stick + either trigger or A. B back.',
 'Wake Touch in VR. Y → Step In.',
 'HELD: both green resumes flight.',
-'Comfort: Standard / Gentle / Snap.',
-'Snap: move L sideways to step 30°.']],['PC',[
+'Grip to shoot. Free: poke a button.',
+'Or aim at them and tap trigger.']],['PC',[
 'WASD fly • Q/E yaw • mouse to aim.',
 'Space lift • Shift land • X brake.',
 'H hover • G recover • T level aim.',
 'Left click or J: cannon.',
 'Right click or R: ordnance.',
 'C swaps • F lock • V flare • Z optics.',
+'I lights • L gear • U radio • M MFD.',
 'Esc / P → Main menu. Enter confirms.',
 'Hold missile fire to track and launch.']],['FIELD NOTES',[
 'Diamond = task. HOME = south-west.',

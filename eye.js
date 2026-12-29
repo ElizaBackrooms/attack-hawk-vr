@@ -22,7 +22,9 @@ fn post(c:vec3f,uv:vec2f)->vec3f{
  let ab=abs(dot(a-b,lum));let de=abs(dot(d-e,lum));
  let crossEdge=abs(dot(c-avg,lum));
  let contrast=max(ab,de)+crossEdge;
- let weight=smoothstep(.037,.31,contrast)*(.32+.085*v)*select(1.,1.35,vr>.5);
+ // The near shell needs much less edge diffusion than the skyline.
+ let dial=vr>.5 && range<3.2;
+ let weight=smoothstep(.037,.31,contrast)*(.32+.085*v)*select(select(1.,1.35,vr>.5),.52,dial);
  // Bias along an edge, not across it. Isolated points retain their cores.
  let along=select(a+b,d+e,ab>de)*.5;
  var col=mix(c,mix(avg,along,.39),weight*(1.-.65*gfx));
@@ -43,7 +45,11 @@ fn post(c:vec3f,uv:vec2f)->vec3f{
  }
  let hot=max(avg-.66,vec3f(0.));
  var halo=hot*mix(.15,.24,clamp(-gfx,0.,1.))*select(1.,.62,vr>.5);
- if(camera.detail>.83 || (vr>.5 && camera.detail>.7)){
+ if(dial){
+  // Single-pixel type stems keep their cores; no broad bloom on screens.
+  col=max(vec3f(0.),col+.29*clamp(c-avg,vec3f(-.033),vec3f(.044)));
+  halo*=.22;
+ }else if(camera.detail>.83 && (vr<.5 || camera.detail>.94)){
   let b1=scene(clamp(uv+px*vec2f(2.46,2.46),px,hi)).rgb;
   let b2=scene(clamp(uv+px*vec2f(-2.46,2.46),px,hi)).rgb;
   let b3=scene(clamp(uv-px*vec2f(2.46,2.46),px,hi)).rgb;
